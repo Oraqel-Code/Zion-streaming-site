@@ -150,6 +150,9 @@ h2 { font-size: clamp(26px, 2.1vw, 30px); font-weight: 800; line-height: 1.1; le
 .zh-about .zh-about__line { font-size: 20px; font-style: italic; color: var(--text); }
 .zh-about .zh-about__mission { font-size: 18px; line-height: 1.45; font-weight: 500; color: var(--text); }
 .zh-about .zh-about__tag { font-size: 18px; font-weight: 700; color: var(--gold-text); }
+.zh-soon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; margin-top: 16px; padding: 12px 22px; border: 1px solid var(--line); background: var(--card); font-size: 18px; line-height: 1.5; color: var(--soft); }
+.zh-soon strong, .zh-soon .zh-link { color: var(--text); }
+.zh-soon .zh-link { padding: 10px 0; }
 .zh-duo { padding-bottom: clamp(28px, 2.8vw, 38px); }
 .zh-duo .zh-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .zh-duo .zh-wrap > div { padding: 18px 22px; border: 1px solid var(--line); background: var(--card); }

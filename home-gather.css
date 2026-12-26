@@ -156,6 +156,7 @@ h2 { font-size: clamp(26px, 2.1vw, 30px); font-weight: 800; line-height: 1.1; le
 .zh-duo h2 { font-size: 26px; }
 .zh-duo p { margin: 6px 0 12px; line-height: 1.5; color: var(--soft); }
 .zh-duo .zh-duo__links { display: flex; flex-wrap: wrap; gap: 0 26px; margin: 4px 0 0; color: var(--text); }
+.zh-duo .zh-wrap > .zh-support { grid-column: 1 / -1; }
 
 /* ---- footer ---- */
 .zh-foot .zh-wrap { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 18px 32px; padding-bottom: 18px; line-height: 1.45; }
@@ -212,6 +213,7 @@ h2 { font-size: clamp(26px, 2.1vw, 30px); font-weight: 800; line-height: 1.1; le
   .zh-hero h1 { font-size: clamp(38px, 11.4vw, 60px); }
   .zh-hero__art img { height: auto; aspect-ratio: 16 / 10; }
   .zh-hero__go { padding: 14px 0 0; gap: 4px 22px; }
+  .zh-support .zh-btn { width: 100%; }
 }
 @media (max-width: 599px) {
   .zh-shows { gap: 10px; }

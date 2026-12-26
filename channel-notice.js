@@ -7,6 +7,7 @@
   'use strict';
   var HUB = '/updates/';
   var onHub = /^\/updates\/?$/.test(location.pathname);
+  var onLive = /^\/live\/?$/.test(location.pathname);
 
   // The Zion Media channel only. The music channel (@zionmediamusic) is a different account.
   var dead = document.querySelectorAll('a[href*="youtube.com/@ZionMedia_"]');
@@ -15,14 +16,18 @@
     dead[i].removeAttribute('target');
   }
 
-  if (onHub || document.querySelector('.zm-notice')) return;
+  if (document.querySelector('.zm-notice')) return;
   var band = document.createElement('div');
   band.className = 'zm-notice';
   band.setAttribute('role', 'region');
   band.setAttribute('aria-label', 'Channel notice');
-  band.innerHTML = '<div class="zm-notice__inner"><span class="zm-notice__dot" aria-hidden="true"></span>' +
-    '<span>The Zion Media YouTube channel is offline.</span>' +
-    '<a href="' + HUB + '">See updates and where to watch</a></div>';
+  // Same words as the banner in the home page's own code: change both together.
+  // A page does not get a button that leads to itself.
+  band.innerHTML = '<div class="zm-notice__inner"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><path d="M8 16a5.700 5.700 0 0 1 0-8M16 8a5.700 5.700 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></svg>' +
+    '<span>Our YouTube channel is offline. Watch us live here.</span></p><div class="zm-notice__go">' +
+    (onHub ? '' : '<a class="zm-notice__more" href="' + HUB + '">Channel updates</a> ') +
+    (onLive ? '' : '<a class="zm-notice__btn" href="/live/">Watch live <span aria-hidden="true">\u2192</span></a>') +
+    '</div></div>';
   var head = document.querySelector('.masthead');
   if (head && head.parentNode) head.parentNode.insertBefore(band, head);
   else document.body.insertBefore(band, document.body.firstChild);

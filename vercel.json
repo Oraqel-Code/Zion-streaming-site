@@ -7,7 +7,7 @@
       "permanent": false
     },
     {
-      "source": "/vault/:path*",
+      "source": "/vault/(.*)",
       "destination": "/",
       "permanent": false
     }

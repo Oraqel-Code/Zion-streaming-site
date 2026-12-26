@@ -22,7 +22,6 @@ Static HTML, CSS, and SVG. No frameworks, no build step. Hosted on Vercel, with 
 ├── terms-conditions.html       Terms
 ├── updates/index.html          Channel updates (see below)
 ├── live/index.html, live.css   The live broadcast page
-├── vault/index.html            The Vault
 ├── 404.html                    Not found
 ├── styles.css                  Shared look for every page but home: colors, header, footer, panels
 ├── home-gather.css, .js        Home page only: its look, light/dark switch and menu

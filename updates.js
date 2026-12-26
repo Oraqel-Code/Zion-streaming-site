@@ -47,30 +47,26 @@
 
   // One line per place. Add the address and remove the slashes to switch a place on.
   var PLACES = [
-    { icon: 'rumble', name: 'Rumble', url: RUMBLE, line: 'Live Sunday, December 27. Our video library is moving here.', featured: true },
-    { icon: 'x', name: 'X', url: 'https://x.com/zionstreaming', line: 'Announcements and clips' },
-    { icon: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/zionstreaming/', line: 'Clips and photos' },
-    { icon: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@zionstreaming', line: 'Short clips' },
-    { icon: 'spotify', name: 'Spotify', url: 'https://open.spotify.com/show/1yGg83HdSmHNABPeVVvT4j', line: 'Listen to the podcast' },
-    { icon: 'apple', name: 'Apple Podcasts', url: 'https://podcasts.apple.com/us/podcast/zion-media/id1817265894', line: 'Listen to the podcast' },
-    // { icon: 'facebook', name: 'Facebook', url: '', line: '' },
-    // { icon: 'twitch', name: 'Twitch', url: '', line: '' },
-    // { icon: 'kick', name: 'Kick', url: '', line: '' },
-    // { icon: 'discord', name: 'Discord', url: '', line: '' },
-    // { icon: 'patreon', name: 'Patreon', url: '', line: '' },
-    // { icon: 'youtube', name: 'YouTube', url: '', line: '' },
+    { logo: 'rumble.svg', name: 'Rumble', url: RUMBLE, line: 'Live Sunday, December 27. Our video library is moving here.', featured: true },
+    { logo: 'twitch.svg', name: 'Twitch', url: 'https://www.twitch.tv/zionstreamingtv', line: 'Live shows' },
+    { logo: 'kick.svg', name: 'Kick', url: 'https://kick.com/zionstreamingtv', line: 'Live shows' },
+    { logo: 'x.svg', name: 'X', url: 'https://x.com/zionstreaming', line: 'Live shows, announcements and clips' },
+    { logo: 'instagram.svg', name: 'Instagram', url: 'https://www.instagram.com/zionstreaming/', line: 'Live shows, clips and photos' },
+    { logo: 'tiktok.svg', name: 'TikTok', url: 'https://www.tiktok.com/@zionstreaming', line: 'Short clips' },
+    { logo: 'spotify.svg', name: 'Spotify', url: 'https://open.spotify.com/show/1yGg83HdSmHNABPeVVvT4j', line: 'Listen to the podcast' },
+    { logo: 'applepodcasts.svg', name: 'Apple Podcasts', url: 'https://podcasts.apple.com/us/podcast/zion-media/id1817265894', line: 'Listen to the podcast' },
+    { logo: 'substack.svg', name: 'Substack', url: 'https://zionstreaming.substack.com/', line: 'Just opened' },
+    { logo: 'odysee.svg', name: 'Odysee', url: 'https://odysee.com/@ZionMedia:d', line: 'Just opened' },
+    { logo: 'bitchute.png', name: 'BitChute', url: 'https://www.bitchute.com/channel/VCfR4bfALdpU', line: 'Just opened' },
+    // { logo: 'facebook.svg', name: 'Facebook', url: '', line: '' },
+    // { logo: 'discord.svg', name: 'Discord', url: '', line: '' },
   ];
 
-  // Single-colour glyphs, drawn on a 24 by 24 grid. A place without one gets the play mark.
-  var GLYPHS = {
-    play: '<circle cx="12" cy="12" r="9.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
-    rumble: '<path d="M6 4.5c0-1.2 1.3-1.9 2.3-1.300l11 7.500c.9.600.9 2 0 2.600l-11 7.500c-1 .700-2.3 0-2.3-1.200z"/><circle cx="11" cy="12" r="1.500"/>',
-    x: '<path d="M4 4l16 16M20 4L4 20"/>',
-    instagram: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
-    tiktok: '<path d="M14 3v12a4.500 4.500 0 1 1-4.500-4.500M14 3c.400 3 2.500 5 5.500 5.300"/>',
-    spotify: '<circle cx="12" cy="12" r="9.500"/><path d="M7 9.500c3.500-1 7-.600 10 1M7.500 13c2.800-.700 5.700-.400 8 .900M8 16.200c2.200-.500 4.300-.300 6.200.700"/>',
-    apple: '<circle cx="12" cy="10" r="2.500"/><path d="M11 15h2l-.500 6h-1zM7.500 15a6.500 6.500 0 1 1 9 0M6 18.500a10 10 0 1 1 12 0"/>'
-  };
+  // Each platform's own logo, from /images/brands/. A place without one gets the play mark.
+  function glyph(p) {
+    if (p.logo) return '<span class="zm-tile__glyph zm-tile__glyph--brand" aria-hidden="true"><img src="/images/brands/' + p.logo + '" width="54" height="54" alt=""></span>';
+    return '<span class="zm-tile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>';
+  }
 
   function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
 
@@ -80,15 +76,15 @@
     if (!box) return;
     var list = PLACES.map(function (p) {
       var own = watch.filter(function (w) { return host(w.url) === host(p.url); })[0];
-      return { icon: p.icon, name: p.name, line: p.line, featured: p.featured, url: own ? own.url : p.url };
+      return { logo: p.logo, name: p.name, line: p.line, featured: p.featured, url: own ? own.url : p.url };
     });
     var extra = watch.filter(function (w) {
       return !PLACES.some(function (p) { return host(p.url) === host(w.url); });
-    }).map(function (w) { return { icon: 'play', name: w.label, line: 'Watch here', url: w.url }; });
+    }).map(function (w) { return { name: w.label, line: 'Watch here', url: w.url }; });
     list.splice.apply(list, [1, 0].concat(extra));
     box.innerHTML = list.map(function (p) {
       return '<a class="zm-tile' + (p.featured ? ' zm-tile--featured' : '') + '" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
-        '<span class="zm-tile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + (GLYPHS[p.icon] || GLYPHS.play) + '</svg></span>' +
+        glyph(p) +
         '<span class="zm-tile__text"><span class="zm-tile__name">' + esc(p.name) + '</span><span class="zm-tile__line">' + esc(p.line) + '</span></span>' +
         '<span class="zm-tile__arrow" aria-hidden="true">&rarr;</span></a>';
     }).join('');

@@ -27,7 +27,7 @@ Static HTML, CSS, and SVG. No frameworks, no build step. Hosted on Vercel, with 
 ├── home-gather.css, .js        Home page only: its look, light/dark switch and menu
 ├── updates.css, updates-hero.css   Updates page only
 ├── site.js                     The menu button on phones
-├── vercel.json                 /333 forwarding, caching and security headers
+├── vercel.json                 /333 and old-address forwarding, caching and security headers
 ├── tools/stamp.py              Version numbers and security-policy check (not deployed)
 └── images/                     Logos and pictures
 ```

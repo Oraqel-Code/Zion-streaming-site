@@ -75,7 +75,7 @@ h2 { font-size: clamp(26px, 2.1vw, 30px); font-weight: 800; line-height: 1.1; le
 .zh-cast__go a { padding: 8px 0; text-decoration: underline; text-underline-offset: 5px; }
 .zh-cast__go a:hover { color: var(--gold-text); }
 .zh-cast__watch { font-weight: 700; }
-[data-broadcast="live"] .zh-cast [data-zm="primary"], [data-broadcast="over"] .zh-cast [data-zm="primary"] { display: none; }
+[data-broadcast="live"] .zh-cast [data-zm="primary"], [data-broadcast="over"] .zh-cast [data-zm="primary"], [data-broadcast="over"] .zh-cast__here { display: none; }
 
 /* ---- hero ---- */
 .zh-hero { display: grid; grid-template: '. art' 1fr 'copy art' auto 'go art' auto '. art' 1fr / 46fr 54fr; max-width: 1360px; margin: 0 auto; padding: 20px var(--gutter) 0; }

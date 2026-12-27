@@ -18,161 +18,221 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.zionstreaming.com/images/updates-share.jpg">
 <link rel="canonical" href="https://www.zionstreaming.com/live/">
+<meta name="theme-color" content="#0b0911">
+<!-- Light or dark, set before anything is drawn: the visitor's own choice, else their device's. -->
+<script>(function(d){var t;try{t=localStorage.getItem('zs-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})(document.documentElement);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@600;800&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=ab28b74b">
-<link rel="stylesheet" href="/updates.css?v=543920fa">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;display=swap">
-<link rel="stylesheet" href="/live.css?v=d6808a04">
-<noscript><style>.zm-count{display:none !important}</style></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<link rel="stylesheet" href="/home-gather.css?v=063e1ce2">
+<link rel="stylesheet" href="/live.css?v=8ed18f7c">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JJF44BQBQJ');</script>
 </head>
-<body class="zm-gold live-page">
+<body class="live-page">
+<a class="zh-skip" href="#main">Skip to the page</a>
 
-<div class="grain" aria-hidden="true"></div>
+<!-- CHANNEL NOTICE: the home page's banner, without a button that leads to this page. -->
+<div class="zm-notice zh-top" role="region" aria-label="Channel notice">
+  <div class="zh-wrap">
+    <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><path d="M8 16a5.700 5.700 0 0 1 0-8M16 8a5.700 5.700 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></svg><span>Our YouTube channel is offline. Watch us live here.</span></p>
+    <div class="zh-top__go"><a class="zh-top__more" href="/updates/">Channel updates</a></div>
+  </div>
+</div>
 
-
-<header class="masthead">
-  <div class="masthead__inner">
-    <a href="/" class="masthead__logo" aria-label="Zion Streaming home">
-      <picture>
-        <source type="image/webp" srcset="/images/zion-streaming-logo.webp">
-        <img src="/images/zion-streaming-logo.png" width="1068" height="500" alt="Zion Streaming">
-      </picture>
-    </a>
-    <div class="masthead__right">
-      <nav class="nav" id="nav" aria-label="Main">
-        <a href="/live/" class="active" aria-current="page">Live</a>
-        <a href="https://www.theziongathering.com">Gatherings</a>
-        <a href="/about/">About</a>
-        <a href="/updates/">Updates</a>
-        <a href="/contact/">Contact</a>
-      </nav>
-      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
-    </div>
-    <div class="masthead__left">
-      <a href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a>
-    </div>
+<header class="masthead zh-head">
+  <div class="zh-wrap">
+    <a class="zh-logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" alt="Zion Streaming"></a>
+    <nav class="zh-nav" id="nav" aria-label="Main">
+      <a href="/live/" aria-current="page">Live</a>
+      <a href="https://www.theziongathering.com">Gatherings</a>
+      <a href="/about/">About</a>
+      <a href="/updates/">Updates</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <button class="zh-theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.400M5.600 18.400l1.400-1.400M17 7l1.400-1.400"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></span></button>
+    <button class="zh-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 
-<main class="zm-page">
+<!-- One hidden sheet of small drawings, used by the buttons below and by /live.js. -->
+<svg class="lv-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.700 4.300 13C1.900 10.600 2 6.900 4.300 4.900c2.200-2 5.500-1.700 7.300.6l.4.500.4-.5c1.800-2.300 5.100-2.600 7.300-.6 2.300 2 2.400 5.700 0 8.100z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.600 1.800c.6 3.200-.6 4.900-2.300 6.800C8.500 10.600 6 12.600 6 16c0 3.600 2.700 6.200 6 6.200s6-2.500 6-6.100c0-2.600-1.200-4.400-2.300-5.700-.2 1.500-.8 2.400-1.900 2.900.7-3.900.1-8.500-1.200-11.500zM12.200 20.300c-1.400 0-2.400-1-2.400-2.400 0-1.500 1.200-2.300 2.200-3.800 1.200 1.300 2.500 2.300 2.500 3.900 0 1.300-1 2.300-2.300 2.300z"/></symbol>
+  <symbol id="i-wide" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" d="M3 5.500h18v13H3zM8.500 9.500 6 12l2.500 2.500M15.500 9.500 18 12l-2.500 2.500"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="m3.400 20.400 18-8.400-18-8.400-.1 6.600L15.500 12 3.300 13.800z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+</svg>
 
-<section class="mission stage">
-  <div class="stage__backdrop" aria-hidden="true">
-    <picture>
-      <source type="image/webp" srcset="/images/mission-hero-wide-960.webp 960w, /images/mission-hero-wide.webp 1672w" sizes="(min-width: 1100px) 100vw, 1100px">
-      <img src="/images/mission-hero-wide.jpg" srcset="/images/mission-hero-wide-960.jpg 960w, /images/mission-hero-wide.jpg 1672w" sizes="(min-width: 1100px) 100vw, 1100px" width="1672" height="941" decoding="async" alt="">
-    </picture>
-  </div>
-  <div class="mission__embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="wrap stage__wrap">
-    <p class="mission__eyebrow">Zion Media live</p>
-    <h1 class="mission__title stage__title">Watch <em>live</em></h1>
+<!-- THE LIVE ROOM. /live.js runs it; the chat itself is the Cloudflare Worker "zion-live-room".
+     data-room is its address. Remove data-room and the page goes back to OneStream's own chat. -->
+<main id="main">
+<section class="lv" id="room" data-room="wss://chat.zionstreaming.com" data-view="side" data-chat="own" data-stage="soon">
+  <div class="lv__sky" aria-hidden="true"></div>
+  <div class="lv__wrap">
 
-    <div class="zm-broadcast theater">
-      <div class="zm-broadcast__core theater__inner">
-
-        <div class="marquee">
-          <p class="onair"><span class="onair__lamp" aria-hidden="true"></span>On air<span class="sr sr--idle">: not yet</span><span class="sr sr--live">: now</span></p>
-          <div class="marquee__when">
-            <h2 class="zm-label" data-zm="next-label">Next broadcast</h2>
-            <div data-zm="next-default">
-              <p class="zm-broadcast__date">Sunday, December 27</p>
-              <p class="zm-broadcast__time">7:00 PM Mountain</p>
-            </div>
-            <p class="zm-broadcast__custom" data-zm="next" hidden></p>
-          </div>
-          <div class="zm-count" data-zm="count" role="timer" aria-label="Time until the broadcast">
-            <div><span class="zm-count__n" data-zm="days">--</span><span class="zm-count__u">days</span></div>
-            <div><span class="zm-count__n" data-zm="hours">--</span><span class="zm-count__u">hours</span></div>
-            <div><span class="zm-count__n" data-zm="minutes">--</span><span class="zm-count__u">minutes</span></div>
-          </div>
-          <p class="marquee__now">Live now</p>
-          <a class="btn btn--ghost zm-broadcast__state marquee__state" data-zm="state" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener" hidden>Live now on Rumble</a>
-          <p class="marquee__foot"><span data-zm="live-line">Live here and on Rumble</span><a class="zm-broadcast__cal" data-zm="ics" href="/updates/sunday-broadcast.ics">Add to calendar</a></p>
+    <div class="lv__grid">
+      <header class="lv__head">
+        <h1>Watch <em>live</em></h1>
+        <div class="lv__next">
+          <p class="lv__badge"><span class="lv__lamp" aria-hidden="true"></span><span data-live="badge">Next broadcast</span></p>
+          <p class="lv__topic" data-live="topic" hidden></p>
+          <p class="lv__when"><span data-zm="next-default">Sunday, December 27, 7:00 PM Mountain</span><span data-zm="next" hidden></span></p>
         </div>
+      </header>
 
-        <!-- SUPER CHAT, phones and tablets: shown above the player, because the player is tall there. -->
-        <div class="live__super live__super--top">
-          <a class="btn mission__btn" href="https://buy.stripe.com/7sYeVcfRt30t1ko16B5os00" target="_blank" rel="noopener">Super Chat <span class="arrow"></span></a>
-          <p class="live__super-line">Send a paid message for the host to read on air, from $5.</p>
-        </div>
-
+      <div class="lv__show">
         <div class="screen">
-          <div class="live__frame">
-            <iframe src="https://player.onestream.live/embed?token=a9eb7cc440bad4ec48a0c548c9a1bca2ca17f63f726b40b50134e4942a27a8aa&amp;type=sp" title="Zion Media live player" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          <div class="screen__in">
+            <div class="screen__crop">
+              <iframe id="player" src="https://player.onestream.live/embed?token=a9eb7cc440bad4ec48a0c548c9a1bca2ca17f63f726b40b50134e4942a27a8aa&amp;type=sp" title="Zion Media live player" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            </div>
+
+            <!-- OPENING SCREEN: covers the whole player, control bar and all, until the show starts. -->
+            <div class="opening" data-live="opening" hidden>
+              <picture class="opening__art" aria-hidden="true">
+                <source media="(max-width: 699px)" type="image/webp" srcset="/images/awaken-gather-hero-wide-mobile.webp">
+                <img src="/images/awaken-gather-hero.webp" srcset="/images/awaken-gather-hero-960.webp 960w, /images/awaken-gather-hero.webp 1672w" sizes="(min-width: 1100px) 980px, 100vw" width="1672" height="941" alt="">
+              </picture>
+              <div class="opening__copy">
+                <p class="opening__what">Zion Media, live</p>
+                <h2 data-live="title">Sunday night, <em>together</em></h2>
+                <div data-live="clock" class="opening__clock" role="timer" aria-label="Time until the broadcast">
+                  <span data-zm="count" hidden></span>
+                  <p><b data-live="d">0</b> <span>days</span></p>
+                  <p><b data-live="h">0</b> <span>hours</span></p>
+                  <p><b data-live="m">0</b> <span>min</span></p>
+                  <p><b data-live="s">0</b> <span>sec</span></p>
+                </div>
+                <p class="opening__local" data-live="local"></p>
+                <p class="opening__line" data-live="line">Be still. Move with purpose.</p>
+                <div class="opening__go">
+                  <a class="zh-btn" data-live="main" data-zm="ics" href="/updates/sunday-broadcast.ics"><svg width="24" height="24" aria-hidden="true"><use href="#i-cal"/></svg><span>Add to calendar</span></a>
+                  <button type="button" class="opening__skip" data-live="skip">Open the player now</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="taps" data-live="taps" aria-hidden="true"></div>
           </div>
         </div>
 
+        <div class="bar">
+          <div class="bar__react" role="group" aria-label="Send a reaction" data-live="react">
+            <button type="button" data-react="amen">Amen</button>
+            <button type="button" data-react="heart" aria-label="Heart"><svg width="26" height="26" aria-hidden="true"><use href="#i-heart"/></svg></button>
+            <button type="button" data-react="flame" aria-label="Flame"><svg width="26" height="26" aria-hidden="true"><use href="#i-flame"/></svg></button>
+          </div>
+          <p class="bar__hint" data-live="hint">No sound? Tap the speaker in the video.</p>
+          <div class="bar__end">
+            <button type="button" class="bar__view" data-live="view" aria-pressed="false"><svg width="26" height="26" aria-hidden="true"><use href="#i-wide"/></svg><span>Bigger video</span></button>
+            <a class="bar__rumble" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener"><img src="/images/brands/rumble.svg" width="26" height="26" alt=""><span>Watch on Rumble</span></a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="chat" aria-label="Live chat">
+        <div class="chat__head">
+          <h2>Live chat</h2>
+          <p class="chat__state" data-live="state" role="status"></p>
+        </div>
+        <div class="chat__card" data-live="card" hidden></div>
+        <div class="chat__scroll">
+          <ol class="chat__list" data-live="list" role="log" aria-label="Messages" tabindex="0"></ol>
+          <button type="button" class="chat__more" data-live="more" hidden>New messages</button>
+        </div>
+        <div class="chat__foot">
+          <p class="chat__note" data-live="note" role="alert" hidden></p>
+
+          <button type="button" class="chat__open" data-live="open">Say something kind</button>
+
+          <form class="chat__join" data-live="join" hidden novalidate>
+            <p class="chat__join-title">Join the chat</p>
+            <div class="zh-trap" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <label for="lv-name">Your name</label>
+            <input id="lv-name" name="name" type="text" autocomplete="given-name" maxlength="30" required>
+            <label for="lv-email">Your email</label>
+            <input id="lv-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
+            <p class="chat__fine">People see your name. Only our team sees your email, and we delete both after 30 days. <a href="/privacy-policy.html#live-chat">Privacy</a></p>
+            <button type="submit" class="zh-btn">Join</button>
+          </form>
+
+          <form class="chat__say" data-live="say" hidden>
+            <label class="lv-hide" for="lv-text">Your message</label>
+            <textarea id="lv-text" name="text" rows="1" maxlength="300" placeholder="Say something" enterkeyhint="send"></textarea>
+            <button type="submit" aria-label="Send"><svg width="26" height="26" aria-hidden="true"><use href="#i-send"/></svg></button>
+          </form>
+
+          <div class="chat__under">
+            <p class="chat__me" data-live="me" hidden><span></span> <button type="button" data-live="leave">Not you?</button></p>
+            <!-- SUPER CHAT: a Stripe payment page for Zion Streaming LLC. It is linked here and in the support box below. -->
+            <a class="chat__super" href="https://buy.stripe.com/7sYeVcfRt30t1ko16B5os00" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#i-heart"/></svg>Super Chat</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="zh-wrap lv-also" aria-label="Other places to watch">
+  <p>Also live on</p>
+  <ul class="zh-social">
+    <li><a href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener"><img src="/images/brands/rumble.svg" width="28" height="28" alt="">Rumble</a></li>
+    <li><a href="https://x.com/zionstreaming" target="_blank" rel="noopener"><img src="/images/brands/x.svg" width="28" height="28" alt="">X</a></li>
+    <li><a href="https://www.twitch.tv/zionstreamingtv" target="_blank" rel="noopener"><img src="/images/brands/twitch.svg" width="28" height="28" alt="">Twitch</a></li>
+    <li><a href="https://kick.com/zionstreamingtv" target="_blank" rel="noopener"><img src="/images/brands/kick.svg" width="28" height="28" alt="">Kick</a></li>
+  </ul>
+  <!-- SHANE ON YOUTUBE. Shane asked for this on 2026-12-27. It opens his own channel with the Subscribe box. -->
+  <a class="zh-btn zh-btn--line zh-btn--yt" href="https://www.youtube.com/@ShaneBaldwin911?sub_confirmation=1" target="_blank" rel="noopener"><img src="/images/brands/youtube.svg" width="26" height="26" alt="">Subscribe to Shane on YouTube</a>
+</section>
+
+<section class="zh-sec zh-duo" aria-label="Email updates and support">
+  <div class="zh-wrap">
+    <!-- EMAIL SIGN-UP: /updates.js sends this to the same list as the home page and /updates/. The ids are what it looks for. -->
+    <div class="zh-panel" id="signup">
+      <div id="zm-form-card">
+        <h2>Stay connected</h2>
+        <p>Leave your email and we will write when there is news, wherever we are streaming.</p>
+        <noscript><p>Signing up here needs JavaScript. Write to <a class="zh-link" href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a> and we will add you by hand.</p></noscript>
+        <form id="zm-form" class="zh-form" method="post" autocomplete="on" novalidate>
+          <div class="zh-trap" aria-hidden="true"><label>Leave this empty<input type="text" id="zm-website" name="website" value="" tabindex="-1" autocomplete="off"></label></div>
+          <label for="zm-email">Your email</label>
+          <div class="zh-form__row">
+            <input id="zm-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
+            <button type="submit" class="zh-btn" id="zm-submit">Send me updates</button>
+          </div>
+          <div class="zh-form__msg" id="zm-msg" role="alert" hidden></div>
+          <p class="zh-form__fine">We use this only for Zion Media updates. We never sell it. Every email has a link to stop them. See our <a href="/privacy-policy.html">privacy policy</a>.</p>
+        </form>
+      </div>
+      <div id="zm-done-card" hidden>
+        <h2>You are on the list</h2>
+        <p id="zm-done-who"></p>
+        <p>We will email you when there is news. It is posted on our <a class="zh-link" href="/updates/">Updates page</a> first.</p>
+        <button type="button" class="zh-again" id="zm-not-me">Sign up with a different email</button>
       </div>
     </div>
-
-    <!-- SUPER CHAT, wide screens: a Stripe payment page for Zion Streaming LLC.
-         To take Super Chat off the page, delete this block and the one above the player. -->
-    <div class="live__super live__super--under">
-      <a class="btn mission__btn" href="https://buy.stripe.com/7sYeVcfRt30t1ko16B5os00" target="_blank" rel="noopener">Super Chat <span class="arrow"></span></a>
-      <p class="live__super-line">Send a paid message for the host to read on air, from $5.</p>
-    </div>
-
-    <div class="live__fallback">
-      <p class="live__ask">Player not loading?</p>
-      <a class="btn mission__btn" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener">Watch on Rumble <span class="arrow"></span></a>
-    </div>
-
-    <!-- SHANE ON YOUTUBE. Shane asked for this on 2026-12-27. It opens his own channel with the Subscribe box. -->
-    <div class="live__fallback live__yt">
-      <p class="live__ask">Shane&rsquo;s own channel</p>
-      <a class="btn btn--ghost mission__btn" href="https://www.youtube.com/@ShaneBaldwin911?sub_confirmation=1" target="_blank" rel="noopener"><img src="/images/brands/youtube.svg" width="26" height="26" alt="">Subscribe to Shane on YouTube</a>
+    <!-- SUPPORT: Stripe payment pages for Zion Streaming LLC. To remove, delete this block. -->
+    <div class="zh-panel zh-support">
+      <h2>Support the work</h2>
+      <p>Send a Super Chat from $5 and the host reads your message on air, or give any amount, one time. Both are payments to Zion Streaming LLC, not tax-deductible donations.</p>
+      <div class="lv-give">
+        <a class="zh-btn zh-btn--line" href="https://buy.stripe.com/7sYeVcfRt30t1ko16B5os00" target="_blank" rel="noopener">Send a Super Chat</a>
+        <a class="zh-link" href="https://buy.stripe.com/8x26oGfRtbwZ0gk5mR5os01" target="_blank" rel="noopener">Support Zion Media</a>
+      </div>
     </div>
   </div>
 </section>
-
-<section class="live-tiles" aria-label="More ways to follow">
-  <div class="wrap">
-    <div class="zm-orn" aria-hidden="true"><span></span></div>
-    <div class="zm-tiles">
-      <a class="zm-tile" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener">
-        <span class="zm-tile__glyph zm-tile__glyph--brand" aria-hidden="true"><img src="/images/brands/rumble.svg" width="54" height="54" alt=""></span>
-        <span class="zm-tile__text"><span class="zm-tile__name">Rumble</span><span class="zm-tile__line">Watch and follow Zion Media</span></span>
-        <span class="zm-tile__arrow" aria-hidden="true">&rarr;</span>
-      </a>
-      <a class="zm-tile" href="/updates/#signup">
-        <span class="zm-tile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.8 7.5l8.2 6 8.2-6"/></svg></span>
-        <span class="zm-tile__text"><span class="zm-tile__name">Get updates by email</span><span class="zm-tile__line">We write when there is news</span></span>
-        <span class="zm-tile__arrow" aria-hidden="true">&rarr;</span>
-      </a>
-      <a class="zm-tile" href="/updates/#links">
-        <span class="zm-tile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-        <span class="zm-tile__text"><span class="zm-tile__name">Where to find us</span><span class="zm-tile__line">Social pages and podcasts</span></span>
-        <span class="zm-tile__arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- SUPPORT: a Stripe payment page for Zion Streaming LLC. To remove, delete this block. -->
-<section class="zm-support zm-support--center">
-  <div class="wrap">
-    <h2 class="zm-h2">Support the work</h2>
-    <p class="zm-p">Give any amount, one time. This is a payment to Zion Streaming LLC, not a tax-deductible donation.</p>
-    <a class="btn btn--ghost mission__btn" href="https://buy.stripe.com/8x26oGfRtbwZ0gk5mR5os01" target="_blank" rel="noopener">Support Zion Media <span class="arrow"></span></a>
-  </div>
-</section>
-
 </main>
 
-<footer class="footer">
-  <div class="footer__inner">
-
+<footer class="zh-foot">
+  <div class="zh-wrap">
     <!-- SOCIAL LINKS: the same list is in every page's footer. Logos live in /images/brands/. -->
-    <div class="footer__follow">
-      <h6>Follow Zion Media</h6>
-      <ul>
+    <div class="zh-foot__follow">
+      <h3>Follow Zion Media</h3>
+      <ul class="zh-social">
         <li><a href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener"><img src="/images/brands/rumble.svg" width="28" height="28" loading="lazy" alt="">Rumble</a></li>
         <li><a href="https://odysee.com/@ZionMedia:d" target="_blank" rel="noopener"><img src="/images/brands/odysee.svg" width="28" height="28" loading="lazy" alt="">Odysee</a></li>
         <li><a href="https://www.bitchute.com/channel/VCfR4bfALdpU" target="_blank" rel="noopener"><img src="/images/brands/bitchute.png" width="28" height="28" loading="lazy" alt="">BitChute</a></li>
@@ -187,59 +247,40 @@
         <li><a href="https://podcasts.apple.com/us/podcast/zion-media/id1817265894" target="_blank" rel="noopener"><img src="/images/brands/applepodcasts.svg" width="28" height="28" loading="lazy" alt="">Apple Podcasts</a></li>
       </ul>
     </div>
-
-    <div class="footer__top">
-      <div class="footer__brand">
-        <div class="mark"><picture>
-        <source type="image/webp" srcset="/images/zion-streaming-logo.webp">
-        <img src="/images/zion-streaming-logo.png" width="1068" height="500" loading="lazy" decoding="async" alt="Zion Streaming">
-      </picture></div>
-        <p>Exploring spirit. Defending truth. Amplifying light. Made for the gathering.</p>
-      </div>
-
-      <div class="footer__col">
-        <h6>Explore</h6>
-        <ul>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/shows/">Shows</a></li>
-          <li><a href="https://www.theziongathering.com">Gatherings</a></li>
-          <li><a href="/resources/">Resources</a></li>
-          <li><a href="/contact/">Contact</a></li>
-        </ul>
-      </div>
-
-      <div class="footer__col">
-        <h6>Watch &amp; shop</h6>
-        <ul>
-          <li><a href="/live/">Watch live</a></li>
-          <li><a href="/updates/">Updates</a></li>
-          <li><a href="https://zionstreaming.printify.me/">Merch</a></li>
-        </ul>
-      </div>
-
-      <div class="footer__col">
-        <h6>Partners</h6>
-        <ul>
-          <li><a href="https://www.oraqelcode.com">Oraqel Code</a></li>
-          <li><a href="https://seerscriptures.com">SEER</a></li>
-          <li><a href="https://liveinvirtue.com">LiV Restoration</a></li>
-          <li><a href="https://www.astradust.com/?ref=JORDANBALES" target="_blank" rel="sponsored noopener">Astradust</a></li>
-        </ul>
-      </div>
+    <div class="zh-foot__brand">
+      <a class="zh-logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" loading="lazy" alt="Zion Streaming"></a>
+      <p>Exploring spirit. Defending truth. Amplifying light.</p>
+      <a href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a>
     </div>
-
-    <div class="footer__bottom">
-      <div>© 2026 Zion Streaming · All rights reserved</div>
-      <div>
-        <a href="/privacy-policy.html">Privacy</a> · <a href="/terms-conditions.html">Terms</a>
-      </div>
+    <div class="zh-foot__two">
+      <h3>Explore</h3>
+      <ul>
+        <li><a href="/live/">Watch live</a></li>
+        <li><a href="/shows/">Shows</a></li>
+        <li><a href="https://www.theziongathering.com">Gatherings</a></li>
+        <li><a href="/updates/">Updates</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/resources/">Resources</a></li>
+        <li><a href="https://zionstreaming.printify.me/">Merch</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
     </div>
-
+    <div>
+      <h3>Partners</h3>
+      <ul>
+        <li><a href="https://www.oraqelcode.com">Oraqel Code</a></li>
+        <li><a href="https://seerscriptures.com">SEER</a></li>
+        <li><a href="https://liveinvirtue.com">LiV Restoration</a></li>
+        <li><a href="https://www.astradust.com/?ref=JORDANBALES" target="_blank" rel="sponsored noopener">Astradust</a></li>
+      </ul>
+    </div>
+    <p class="zh-foot__legal"><span>© 2026 Zion Streaming · All rights reserved</span> <span><a href="/privacy-policy.html">Privacy</a> · <a href="/terms-conditions.html">Terms</a></span></p>
   </div>
 </footer>
 
-<script src="/site.js?v=645f8a9a" defer></script>
-<script src="/updates.js?v=04462f28" defer></script>
+<script src="/home-gather.js?v=70fcf514" defer></script>
+<script src="/updates.js?v=295ecaa7" defer></script>
+<script src="/live.js?v=ac1a0e2c" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -21,7 +21,8 @@ Static HTML, CSS, and SVG. No frameworks, no build step. Hosted on Vercel, with 
 ├── privacy-policy.html         Privacy
 ├── terms-conditions.html       Terms
 ├── updates/index.html          Channel updates (see below)
-├── live/index.html, live.css   The live broadcast page
+├── live/index.html, live.css, live.js   The live broadcast page
+├── live/desk/index.html, desk.css, desk.js   The team's page for running the live chat (private link needed)
 ├── 404.html                    Not found
 ├── styles.css                  Shared look for every page but home: colors, header, footer, panels
 ├── home-gather.css, .js        Home page only: its look, light/dark switch and menu
@@ -40,6 +41,13 @@ Any text edit can be done directly on GitHub by clicking the pencil icon on the 
 - A replaced picture or audio file can keep its name. Returning visitors get the new one after about an hour, sometimes one visit later.
 - The header and footer are the same HTML on every page except the home page, which has its own. Change one, change them all.
 - The security policy in `vercel.json` is report-only: it blocks nothing. A new outside script, font, frame, picture or data address belongs in it, and `python tools/stamp.py --check` names any inline code it does not list yet.
+
+## The live page (rebuilt 2026-12-26)
+
+- The broadcast date and time live in one place: `START` at the top of `updates.js`. The opening screen, countdown and "Live now" sign follow it.
+- The chat, reactions, team card and thank-yous come from the chat service at `chat.zionstreaming.com` (its code is in the private `zion-streaming` repository, folder `live-room`). The team runs it from `/live/desk/` with a private link. Never put a private link in this public repository.
+- If the chat service does not answer, the page switches by itself to OneStream's own chat. The desk can switch it by hand too.
+- The page uses `home-gather.css` for its look and `live.css` for its own parts. It does not load `styles.css`.
 
 ## Channel updates (added 2026-12-24)
 

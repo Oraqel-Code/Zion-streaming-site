@@ -1,0 +1,397 @@
+/* The live page: the opening screen over the player, the chat, reactions, team cards and thank-yous.
+
+   Three things decide what a visitor sees:
+     the clock     window.ZM_START, set by /updates.js (the one place the broadcast time lives)
+     the team      what they press on /live/desk/
+     the stream    whether Rumble says we are on air, asked through the chat service
+   If the chat service cannot be reached, the page shows OneStream's own chat instead and goes by the clock. */
+(function () {
+  'use strict';
+  var room = document.getElementById('room');
+  if (!room) return;
+
+  var SAVED = 'zs-chat';
+  var MINUTE = 60000, HOUR = 60 * MINUTE;
+  var KEEP = 200; // messages kept on the page
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var address = local ? 'ws://127.0.0.1:8799' : room.getAttribute('data-room');
+
+  function q(name) { return room.querySelector('[data-live="' + name + '"]'); }
+  function put(name, text) { var el = q(name); if (el && el.textContent !== text) el.textContent = text; }
+  function make(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+  function icon(id, size) {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
+    svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#i-' + id); svg.appendChild(use); return svg;
+  }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function write(key, value) { try { if (value) localStorage.setItem(key, JSON.stringify(value)); else localStorage.removeItem(key); } catch (e) {} }
+
+  // ------------------------------------------------------------- the player's size
+  /* OneStream draws its video and its white chat inside one frame. We lay that frame out wider than the screen and
+     cut the chat off, so only the video shows. These numbers are OneStream's own layout, measured 2026-12-26:
+       up to 768 wide   the video fills the width less 8, the chat sits underneath
+       from 1054        the chat takes 30% on the right and the video the rest, less 14; it stops growing at 1208 */
+  var frame = document.getElementById('player');
+  var crop = room.querySelector('.screen__crop');
+  function fit() {
+    var w = crop.clientWidth;
+    if (!w) return;
+    if (room.getAttribute('data-chat') === 'theirs') { frame.style.cssText = ''; return; }
+    var wide = w > 760, inner = wide ? Math.min(w, 830) : w, k = w / inner;
+    frame.style.cssText = 'width:' + (wide ? Math.ceil((inner + 15) / .7) : inner + 8) + 'px;height:' + (wide ? Math.ceil(inner * 9 / 16) + 24 : 960) +
+      'px;transform:scale(' + k + ') translate(-4px,-4px)';
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(crop); else window.addEventListener('resize', fit);
+
+  function useChat(whose) {
+    if (room.getAttribute('data-chat') === whose) return;
+    room.setAttribute('data-chat', whose);
+    fit();
+  }
+
+  // ------------------------------------------------------------- soon, near, live, ended
+  var set = { show: 'auto', liveAt: 0, open: true, slow: 3, backup: false, topic: '', card: null };
+  var air = null;        // true, false, or null when nobody knows
+  var offFor = 0;        // when the stream was first seen off air after the show began
+  var opened = false;    // the visitor asked for the player
+  var loadedAt = Date.now();
+  var stage = '';
+  var start = window.ZM_START || 0;
+  var LINES = ['Be still. Move with purpose.', 'The chat is open. Tell us where you are watching from.', 'Have a question for tonight? Write it in the chat.'];
+
+  function decide(now) {
+    var custom = document.documentElement.getAttribute('data-broadcast') === 'custom'; // the team posted another date
+    if (set.show !== 'auto') return set.show;
+    if (custom || !start || now < start) return 'soon';
+    if (now > start + 6 * HOUR) return 'ended';
+    if (now < start + 10 * MINUTE && air === false) return 'near';
+    if (now > start + 45 * MINUTE && air === false && offFor && now - offFor > 90000) return 'ended';
+    return 'live';
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function draw() {
+    var now = Date.now(), next = decide(now);
+    if (next === 'soon') {
+      var left = Math.max(0, Math.floor((start - now) / 1000));
+      var known = start > now && document.documentElement.getAttribute('data-broadcast') !== 'custom';
+      q('clock').hidden = !known;
+      q('local').hidden = !known;
+      put('d', String(Math.floor(left / 86400))); put('h', pad(Math.floor(left % 86400 / 3600)));
+      put('m', pad(Math.floor(left % 3600 / 60))); put('s', pad(left % 60));
+      q('d').parentNode.hidden = left < 86400;
+      if (!calm && Math.floor(now / 1000) % 8 === 0) turnLine(Math.floor(now / 8000) % LINES.length);
+    }
+    if (next === 'live') {
+      var since = Math.floor((now - (set.show === 'live' && set.liveAt ? set.liveAt : start)) / 1000);
+      put('badge', 'Live now' + (since > 0 && since < 43200 ? '  ' + (since >= 3600 ? Math.floor(since / 3600) + ':' + pad(Math.floor(since % 3600 / 60)) : Math.floor(since / 60)) + ':' + pad(since % 60) : ''));
+    }
+    if (next !== stage) change(next);
+  }
+
+  function change(next) {
+    var before = stage;
+    stage = next;
+    room.setAttribute('data-stage', next);
+    document.documentElement.classList.toggle('is-live', next === 'live');
+    var cover = q('opening'), main = q('main');
+    var hide = next === 'live' || (opened && next !== 'ended');
+    if (next !== 'live') put('badge', next === 'ended' ? 'The show has ended' : next === 'near' ? 'Starting any moment' : 'Next broadcast');
+    q('clock').hidden = next !== 'soon'; q('local').hidden = next !== 'soon';
+    put('skip', next === 'ended' ? 'Back to the player' : 'Open the player now');
+    if (next === 'ended') {
+      put('title', 'Thank you for watching.');
+      put('line', 'The replay goes up on Rumble.');
+      main.href = 'https://rumble.com/user/zionmedia'; main.target = '_blank'; main.rel = 'noopener'; main.hidden = false;
+      main.querySelector('span').textContent = 'Watch on Rumble'; main.querySelector('svg').style.display = 'none';
+      main.removeAttribute('data-zm');
+    } else {
+      title();
+      if (next === 'near') { put('line', 'We are about to begin. Stay right here.'); main.hidden = true; }
+    }
+    // A page that has been open for a while gets a fresh player when the show starts.
+    if (next === 'live' && before && Date.now() - loadedAt > 3 * MINUTE && !opened) frame.src = frame.getAttribute('src');
+    cover.hidden = hide;
+    room.classList.toggle('is-covered', !hide);
+    if (next === 'live') offFor = 0;
+  }
+  function title() {
+    put('topic', set.topic); q('topic').hidden = !set.topic;
+    if (stage === 'ended') return;
+    var h = q('title');
+    h.classList.toggle('is-long', set.topic.length > 32);
+    h.classList.toggle('is-longest', set.topic.length > 60);
+    if (set.topic) { put('title', set.topic); return; }
+    if (!h.querySelector('em')) { h.textContent = 'Sunday night, '; h.appendChild(make('em', '', 'together')); }
+  }
+  function turnLine(i) {
+    var el = q('line');
+    if (el.textContent === LINES[i] || (i && !canWrite())) return;
+    el.classList.add('is-turning');
+    setTimeout(function () { if (stage === 'soon') el.textContent = LINES[i]; el.classList.remove('is-turning'); }, 450);
+  }
+  q('skip').addEventListener('click', function () {
+    opened = true; q('opening').hidden = true; room.classList.remove('is-covered'); frame.focus();
+  });
+
+  if (start) {
+    var there = new Date(start), here = '';
+    try {
+      var mountain = there.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Denver' });
+      here = there.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      var day = there.toLocaleDateString('en-US', { weekday: 'long' });
+      put('local', here === mountain ? 'Sunday, 7:00 PM Mountain'.replace(/^\w+/, day).replace(/7:00 PM/, mountain) : day + ', ' + here + ' where you are');
+    } catch (e) { /* the date above still says it */ }
+  }
+
+  // ------------------------------------------------------------- the view
+  var view = q('view');
+  function look(big) {
+    room.setAttribute('data-view', big ? 'big' : 'side');
+    view.setAttribute('aria-pressed', String(big));
+    view.querySelector('span').textContent = big ? 'Chat beside video' : 'Bigger video';
+  }
+  look(read('zs-live-view') === 'big');
+  view.addEventListener('click', function () {
+    var big = room.getAttribute('data-view') !== 'big';
+    look(big); write('zs-live-view', big ? 'big' : null);
+  });
+
+  // ------------------------------------------------------------- the chat: what it shows
+  var list = q('list'), more = q('more'), note = q('note');
+  var mine = {}, noteTimer = 0;
+
+  var stick = true; // the reader is at the newest message, so keep them there
+  function atEnd() { return list.scrollHeight - list.scrollTop - list.clientHeight < 60; }
+  function toEnd() { stick = true; list.scrollTop = list.scrollHeight; more.hidden = true; }
+  // Only the reader moving up lets go of the newest message. The box getting shorter does not.
+  var lastTop = 0;
+  list.addEventListener('scroll', function () {
+    if (atEnd()) { stick = true; more.hidden = true; } else if (list.scrollTop < lastTop - 2) stick = false;
+    lastTop = list.scrollTop;
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (stick) toEnd(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (stick) toEnd(); }).observe(list);
+  more.addEventListener('click', toEnd);
+
+  function tell(text, stay) {
+    note.textContent = text || ''; note.hidden = !text;
+    clearTimeout(noteTimer);
+    if (text && !stay) noteTimer = setTimeout(function () { note.hidden = true; }, 6000);
+  }
+  function dollars(cents) { return '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100); }
+  function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 6; return h; }
+
+  /* Only the team may post links, and only safe ones become links. Everything else stays plain text. */
+  function words(el, text, links) {
+    if (!links) { el.appendChild(document.createTextNode(text)); return; }
+    text.split(/(https:\/\/[^\s<>"']+)/g).forEach(function (part, i) {
+      if (i % 2) { var a = make('a', '', part.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')); a.href = part; a.target = '_blank'; a.rel = 'noopener'; el.appendChild(a); }
+      else if (part) el.appendChild(document.createTextNode(part));
+    });
+  }
+
+  function row(m) {
+    var li = make('li', 'msg msg--' + m.kind);
+    li.id = 'm' + m.id;
+    if (m.kind === 'super') {
+      var top = make('p', 'msg__gift'); top.appendChild(make('b', '', m.name)); top.appendChild(make('span', 'msg__sum', dollars(m.amount || 0)));
+      li.appendChild(top);
+      li.appendChild(make('p', 'msg__text', m.text || 'Thank you for your support.'));
+      return li;
+    }
+    var p = make('p', 'msg__text');
+    p.appendChild(make('b', 'msg__name msg__name--' + hue(m.name), m.name));
+    if (m.kind === 'team') p.appendChild(make('span', 'msg__team', 'Team'));
+    p.appendChild(document.createTextNode(' '));
+    words(p, m.text, m.kind === 'team');
+    li.appendChild(p);
+    return li;
+  }
+
+  function add(m, quiet) {
+    if (document.getElementById('m' + m.id)) return;
+    var follow = quiet || stick || mine[m.id];
+    var li = row(m);
+    if (quiet) li.classList.add('is-old');
+    // One that was put back goes where it was.
+    var after = list.lastElementChild;
+    while (after && Number(after.id.slice(1)) > m.id) after = after.previousElementSibling;
+    list.insertBefore(li, after ? after.nextElementSibling : list.firstChild);
+    while (list.children.length > KEEP) list.removeChild(list.firstChild);
+    list.classList.remove('is-empty');
+    if (follow) toEnd(); else more.hidden = false;
+  }
+  function drop(ids) {
+    ids.forEach(function (id) { var el = document.getElementById('m' + id); if (el) list.removeChild(el); });
+    if (!list.children.length) list.classList.add('is-empty');
+  }
+
+  function card() {
+    var box = q('card'), c = set.card;
+    var key = c ? String(c.at) : '';
+    if (box.getAttribute('data-at') === key) return;
+    box.setAttribute('data-at', key);
+    box.textContent = ''; box.hidden = !c;
+    if (!c) return;
+    var p = make('p', 'chat__card-text');
+    p.appendChild(make('span', 'chat__card-who', 'From the team'));
+    p.appendChild(document.createTextNode(' ' + c.text));
+    box.appendChild(p);
+    if (/^https:\/\//.test(c.url || '')) {
+      var a = make('a', 'zh-link', c.label || 'Open'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a);
+    }
+  }
+
+  // ------------------------------------------------------------- the chat: writing
+  var join = q('join'), say = q('say'), open = q('open'), me = q('me'), text = document.getElementById('lv-text');
+  var who = read(SAVED), named = false, joinShown = 0, joining = false;
+
+  function canWrite() { return online && set.open && !set.backup; }
+  function forms() {
+    var ok = canWrite();
+    say.hidden = !(named && ok);
+    if (named || !ok) join.hidden = true;
+    open.hidden = named || !join.hidden;
+    room.classList.toggle('is-joining', !join.hidden);
+    open.disabled = !ok;
+    open.textContent = !online ? 'Connecting to the chat' : !set.open ? 'The chat is closed right now' : 'Join the chat';
+    me.hidden = !named;
+    if (named) me.querySelector('span').textContent = 'You are ' + who.name + '.';
+  }
+  open.addEventListener('click', function () {
+    join.hidden = false; joinShown = Date.now(); forms(); tell('');
+    document.getElementById('lv-name').focus();
+  });
+  join.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (joining) return;
+    tell('');
+    var name = join.elements.name.value.trim(), email = join.elements.email.value.trim();
+    if (!name) { tell('Please enter your name.', true); join.elements.name.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { tell('Please enter a valid email address.', true); join.elements.email.focus(); return; }
+    joining = send({ t: 'join', name: name, email: email, website: join.elements.website.value, ms: Date.now() - joinShown });
+    if (!joining) tell('The chat is reconnecting. Please try again in a moment.');
+    setTimeout(function () { joining = false; }, 4000);
+  });
+  function grow() { text.style.height = 'auto'; text.style.height = Math.min(text.scrollHeight + 4, 130) + 'px'; }
+  text.addEventListener('input', grow);
+  text.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); post(); }
+  });
+  say.addEventListener('submit', function (e) { e.preventDefault(); post(); });
+  function post() {
+    var value = text.value.trim();
+    if (!value) return;
+    if (!send({ t: 'say', text: value })) tell('The chat is reconnecting. Your message is still here.');
+  }
+  q('leave').addEventListener('click', function () {
+    named = false; who = null; write(SAVED, null); send({ t: 'leave' }); join.reset(); forms();
+  });
+
+  // ------------------------------------------------------------- reactions
+  var layer = q('taps'), waiting = { amen: 0, heart: 0, flame: 0 }, own = { amen: 0, heart: 0, flame: 0 }, tapTimer = 0;
+  function float(kind) {
+    if (calm || document.hidden || layer.children.length > 40) return;
+    var el = make('span', 'tap tap--' + kind);
+    if (kind === 'amen') el.textContent = 'Amen'; else el.appendChild(icon(kind, 40));
+    el.style.right = (4 + Math.random() * 22) + '%';
+    el.style.setProperty('--drift', (Math.random() * 70 - 35).toFixed(0) + 'px');
+    el.style.animationDuration = (2.6 + Math.random() * 1.4).toFixed(2) + 's';
+    layer.appendChild(el);
+    setTimeout(function () { if (el.parentNode) layer.removeChild(el); }, 4200);
+  }
+  function flood(kind, n) { for (var i = 0; i < Math.min(n, 12); i++) setTimeout(float, i * 80 + Math.random() * 60, kind); }
+  q('react').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-react]');
+    if (!b) return;
+    var kind = b.getAttribute('data-react');
+    float(kind);
+    b.classList.remove('is-hit'); void b.offsetWidth; b.classList.add('is-hit');
+    waiting[kind]++;
+    if (tapTimer) return;
+    tapTimer = setTimeout(function () {
+      tapTimer = 0;
+      Object.keys(waiting).forEach(function (k) {
+        var n = Math.min(5, waiting[k]); waiting[k] = 0;
+        if (n && send({ t: 'react', k: k, n: n })) own[k] += n;
+      });
+    }, 800);
+  });
+
+  // ------------------------------------------------------------- the connection
+  var ws = null, online = false, everOnline = false, fails = 0, beat = 0, heard = 0;
+
+  function send(body) {
+    if (!ws || ws.readyState !== 1) return false;
+    ws.send(JSON.stringify(body)); return true;
+  }
+  function apply(next) {
+    var closed = set.open;
+    set = next;
+    useChat(set.backup ? 'theirs' : 'own');
+    card(); title(); forms(); draw();
+    if (closed && !set.open) tell('');
+  }
+  function connect() {
+    if (!address || !window.WebSocket) { useChat('theirs'); return; }
+    try { ws = new WebSocket(address + '/room'); } catch (e) { lost(); return; }
+    var self = ws;
+    ws.onopen = function () { heard = Date.now(); };
+    ws.onclose = function () { if (ws === self) lost(); };
+    ws.onmessage = function (e) {
+      heard = Date.now();
+      if (e.data === 'pong') return;
+      var d; try { d = JSON.parse(e.data); } catch (err) { return; }
+      if (d.t === 'hello') {
+        online = everOnline = true; fails = 0;
+        put('state', '');
+        // Start from what the room has now, so a message removed while we were away is gone here too.
+        list.textContent = ''; list.classList.toggle('is-empty', !d.list.length);
+        d.list.forEach(function (m) { add(m, true); });
+        apply(d.set);
+        if (who && who.token) send({ t: 'back', token: who.token });
+        ask();
+      } else if (d.t === 'set') apply(d.set);
+      else if (d.t === 'msg') add(d.m);
+      else if (d.t === 'gone-msg') drop(d.ids);
+      else if (d.t === 'taps') {
+        Object.keys(own).forEach(function (k) { var n = d[k] - Math.min(d[k], own[k]); own[k] = Math.max(0, own[k] - d[k]); flood(k, n); });
+      } else if (d.t === 'sent') { mine[d.id] = 1; text.value = ''; grow(); tell(''); toEnd(); }
+      else if (d.t === 'me') {
+        joining = false; named = true; who = { name: d.name, token: d.token || (who && who.token) }; write(SAVED, who);
+        forms(); tell(''); if (d.token) text.focus();
+      } else if (d.t === 'gone') { named = false; who = null; write(SAVED, null); forms(); }
+      else if (d.t === 'no') { joining = false; tell(d.why, d.to === 'join'); }
+      else if (d.t === 'air') { air = d.on; offFor = air === false ? offFor || Date.now() : 0; draw(); }
+    };
+  }
+  function lost() {
+    ws = null; online = false; fails++;
+    put('state', everOnline ? 'Reconnecting' : '');
+    forms();
+    if (fails >= 3) useChat('theirs'); // our chat is down: OneStream's takes over until ours is back
+    setTimeout(connect, Math.min(30000, 1000 * Math.pow(2, Math.min(fails, 5))) * (0.6 + Math.random() * 0.8));
+  }
+  // A phone that slept can hold a dead connection. The answer to "ping" costs nothing.
+  beat = setInterval(function () {
+    if (!ws || ws.readyState !== 1) return;
+    if (heard && Date.now() - heard > 70000) { ws.close(); return; }
+    ws.send('ping');
+  }, 25000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ws && ws.readyState === 1) ws.send('ping'); });
+
+  /* Are we on air? Asked only around the times it changes what the page shows. */
+  function ask() {
+    var now = Date.now();
+    if (set.show !== 'auto' || !start) return;
+    if ((now > start - MINUTE && now < start + 12 * MINUTE) || (now > start + 44 * MINUTE && now < start + 6 * HOUR)) send({ t: 'air' });
+  }
+  setInterval(ask, 30000);
+
+  title(); forms(); fit(); draw();
+  setInterval(draw, 1000);
+  connect();
+})();

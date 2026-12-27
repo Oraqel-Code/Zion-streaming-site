@@ -1,0 +1,81 @@
+/* The team's page for the live chat (/live/desk/). Loads after home-gather.css. */
+.desk-page main { width: 100%; max-width: 1500px; margin: 0 auto; padding: 22px clamp(14px, 2.4vw, 40px) 60px; }
+.dk-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.desk-page h1 { font-size: clamp(44px, 4vw, 62px); line-height: 1; }
+.desk-page :is(input, select) { width: 100%; min-height: 50px; padding: 8px 16px; border: 2px solid var(--field); border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; font-size: 19px; }
+.desk-page :is(input, select):focus { outline: 3px solid var(--lift); outline-offset: 1px; border-color: var(--gold); }
+.desk-page ::placeholder { color: var(--mute); opacity: 1; }
+.desk-page label { display: block; margin: 12px 0 5px; font-weight: 600; }
+.desk-page .zh-panel { padding: 22px 24px; }
+.desk-page .zh-panel h2 { font-size: 34px; }
+.desk-page .zh-panel p { margin: 6px 0 10px; }
+
+.lock { max-width: 560px; margin: 12vh auto 0; }
+.lock p { margin: 12px 0; font-size: 20px; }
+.lock .zh-btn { margin-top: 16px; }
+
+.work__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 30px; margin-bottom: 18px; }
+.work__head strong { font: 600 34px/1 var(--serif); font-variant-numeric: lining-nums; color: var(--gold-text); }
+.work__me { margin-left: auto; color: var(--mute); }
+.work__me .zh-link { margin-left: 14px; color: var(--text); }
+.work__off { width: 100%; padding: 10px 18px; border-radius: 12px; background: #b3261e; color: #fff; font-weight: 700; }
+.work__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.work__side { display: grid; gap: 16px; }
+.work__chat { position: sticky; top: 14px; display: flex; flex-direction: column; height: calc(100vh - 28px); min-height: 480px; }
+.talk__scroll { position: relative; flex: 1; min-height: 0; margin-top: 10px; }
+.talk { height: 100%; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
+.talk__more { position: absolute; left: 50%; bottom: 12px; min-height: 44px; padding: 6px 22px; border-radius: 99px; background: var(--gold); color: #1a1206; font-weight: 700; transform: translateX(-50%); }
+.talk__say { display: flex; gap: 10px; padding-top: 14px; }
+.talk__say input { flex: 1; min-width: 0; }
+
+.say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.say__text { font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.desk-page .zh-panel .say__text { margin: 0; color: var(--text); }
+.say__text b { color: var(--gold-text); }
+.say__text i { font-style: normal; font-weight: 700; margin: 0 4px; padding: 1px 9px; border-radius: 99px; background: var(--gold); color: #1a1206; font-size: 17px; }
+.say__acts { display: flex; gap: 6px; }
+.say__acts button, .people button { min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 99px; font-size: 17px; font-weight: 600; }
+.say__acts button:hover, .people button:hover { border-color: var(--gold); background: var(--gold); color: #1a1206; }
+.say__acts button.is-sure { border-color: #d9503f; background: #b3261e; color: #fff; }
+.say.is-gone .say__text { opacity: .62; text-decoration: line-through; }
+.say--super { background: rgba(217,181,106,.14); }
+
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pick button { min-height: 56px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 14px; font-size: 20px; font-weight: 700; }
+.pick button:hover { border-color: var(--gold); }
+.pick button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #1a1206; }
+.pick button[data-value="live"][aria-pressed="true"] { border-color: #c4281a; background: #c4281a; color: #fff; }
+.line > div { display: flex; gap: 10px; }
+.line .zh-btn { flex: none; min-height: 50px; padding-inline: 22px; }
+.two { display: grid; grid-template-columns: 1fr 130px; gap: 12px; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.rule { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 62px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.rule label { margin: 0; }
+.rule small { display: block; font-size: 17px; font-weight: 400; color: var(--mute); }
+.rule select { width: 170px; flex: none; }
+.flip { position: relative; flex: none; width: 74px; height: 44px; border: 2px solid var(--field); border-radius: 99px; background: var(--bg); transition: background .2s; }
+.flip::after { content: ''; position: absolute; top: 5px; left: 5px; width: 30px; height: 30px; border-radius: 50%; background: var(--field); transition: transform .2s, background .2s; }
+.flip[aria-checked="true"] { background: var(--gold); border-color: var(--gold); }
+.flip[aria-checked="true"]::after { background: #1a1206; transform: translateX(30px); }
+
+.people li, .wait li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.people li { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.people small { display: block; font-size: 17px; color: var(--mute); overflow-wrap: anywhere; }
+.wait strong { font: 600 28px/1 var(--serif); font-variant-numeric: lining-nums; color: var(--gold-text); }
+.fresh { margin: 12px 0; padding: 14px 18px; border: 2px solid var(--gold); border-radius: 16px; }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 30; max-width: min(92vw, 560px); padding: 14px 26px; border-radius: 16px; background: var(--text); color: var(--bg); font-size: 19px; font-weight: 700; transform: translateX(-50%); }
+
+@media (max-width: 999px) {
+  .work__grid { grid-template-columns: minmax(0, 1fr); }
+  .work__chat { position: static; height: 74vh; }
+  .work__me { margin-left: 0; }
+  .work__me .zh-link { margin-left: 0; }
+}
+@media (max-width: 599px) {
+  .desk-page .zh-panel { padding: 18px 16px; }
+  .say { grid-template-columns: minmax(0, 1fr); }
+  .say__acts { padding-top: 4px; }
+  .line > div { flex-wrap: wrap; }
+  .line .zh-btn { width: 100%; }
+}

@@ -1,0 +1,226 @@
+/* The team's desk for the live chat. It only sends requests; the chat service checks the key and decides. */
+(function () {
+  'use strict';
+  var desk = document.getElementById('desk');
+  var SAVED = 'zs-desk';
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var address = local ? 'ws://127.0.0.1:8799' : desk.getAttribute('data-room');
+
+  function q(name) { return desk.querySelector('[data-desk="' + name + '"]'); }
+  function id(name) { return document.getElementById(name); }
+  function make(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+  function dollars(cents) { return '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100); }
+  function keyIn(text) { var m = /[#&]k=([\w-]+)/.exec(text); return m ? m[1] : /^[\w-]{12,}$/.test(text.trim()) ? text.trim() : ''; }
+
+  // ------------------------------------------------------------- the private link
+  var key = keyIn(location.hash);
+  try {
+    if (key) localStorage.setItem(SAVED, key); else key = localStorage.getItem(SAVED) || '';
+  } catch (e) {}
+  if (location.hash) history.replaceState(null, '', location.pathname);
+
+  var ws = null, fails = 0, heard = 0, set = {}, owner = false, toastTimer = 0, stop = false;
+
+  function send(body) {
+    if (ws && ws.readyState === 1) { ws.send(JSON.stringify(body)); return true; }
+    toast('Not connected. Nothing was sent.'); return false;
+  }
+  function toast(text) {
+    var t = q('toast'); t.textContent = text; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 5000);
+  }
+  function locked(note) {
+    q('lock').hidden = false; q('work').hidden = true;
+    q('lock-note').textContent = note; q('key-form').hidden = false;
+  }
+  q('key-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var k = keyIn(id('dk-key').value);
+    if (!k) { q('lock-note').textContent = 'That does not look like a desk link. Copy the whole link and try again.'; return; }
+    key = k; stop = false;
+    try { localStorage.setItem(SAVED, k); } catch (err) {}
+    if (ws) { ws.onclose = null; ws.close(); }
+    q('lock-note').textContent = 'Opening the desk.';
+    connect();
+  });
+
+  // ------------------------------------------------------------- messages
+  var list = q('list'), more = q('more'), stick = true, lastTop = 0;
+  function atEnd() { return list.scrollHeight - list.scrollTop - list.clientHeight < 60; }
+  function toEnd() { stick = true; list.scrollTop = list.scrollHeight; more.hidden = true; }
+  list.addEventListener('scroll', function () {
+    if (atEnd()) { stick = true; more.hidden = true; } else if (list.scrollTop < lastTop - 2) stick = false;
+    lastTop = list.scrollTop;
+  });
+  more.addEventListener('click', toEnd);
+
+  function act(label, fn) { var b = make('button', '', label); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  /* Blocking takes everything a person said off the page, so it asks for a second press. */
+  function sure(label, again, fn) {
+    var timer = 0, b = act(label, function () {
+      if (b.className) { clearTimeout(timer); fn(); return; }
+      b.className = 'is-sure'; b.textContent = again;
+      timer = setTimeout(function () { b.className = ''; b.textContent = label; }, 4000);
+    });
+    return b;
+  }
+  function row(m) {
+    var li = make('li', 'say say--' + m.kind + (m.state === 'gone' ? ' is-gone' : ''));
+    li.id = 'm' + m.id;
+    var p = make('p', 'say__text');
+    p.appendChild(make('b', '', m.name));
+    if (m.kind === 'team') p.appendChild(make('i', '', 'Team'));
+    if (m.kind === 'super') p.appendChild(make('i', '', dollars(m.amount)));
+    p.appendChild(document.createTextNode(' ' + m.text));
+    li.appendChild(p);
+    var acts = make('div', 'say__acts');
+    if (m.state === 'gone') acts.appendChild(act('Put back', function () { send({ t: 'restore', id: m.id }); }));
+    else {
+      acts.appendChild(act('Remove', function () { send({ t: 'remove', id: m.id }); }));
+      if (m.pid) acts.appendChild(sure('Block', 'Block ' + m.name + '?', function () { send({ t: 'block', pid: m.pid }); }));
+    }
+    li.appendChild(acts);
+    return li;
+  }
+  var all = {};
+  function add(m, quiet) {
+    all[m.id] = m;
+    var li = row(m), was = id('m' + m.id), follow = quiet || stick;
+    if (was) { list.replaceChild(li, was); return; }
+    var after = list.lastElementChild;
+    while (after && Number(after.id.slice(1)) > m.id) after = after.previousElementSibling;
+    list.insertBefore(li, after ? after.nextElementSibling : list.firstChild);
+    while (list.children.length > 400) list.removeChild(list.firstChild);
+    if (follow) toEnd(); else more.hidden = false;
+  }
+
+  // ------------------------------------------------------------- Super Chats waiting
+  function waiting(m) {
+    var li = make('li'); li.id = 'w' + m.id;
+    li.appendChild(make('strong', '', dollars(m.amount)));
+    function field(label, value, max) {
+      var l = make('label', '', label), i = make('input'); i.type = 'text'; i.maxLength = max; i.value = value;
+      l.htmlFor = i.id = 'w' + m.id + label.replace(/\W/g, ''); li.appendChild(l); li.appendChild(i); return i;
+    }
+    var name = field('Name to show', m.name, 40), text = field('Message to show', m.text, 300);
+    var acts = make('div', 'acts');
+    var yes = act('Show it', function () { send({ t: 'approve', id: m.id, name: name.value, text: text.value }); }); yes.className = 'zh-btn';
+    var no = act('Do not show it', function () { send({ t: 'dismiss', id: m.id }); }); no.className = 'zh-btn zh-btn--line';
+    acts.appendChild(yes); acts.appendChild(no); li.appendChild(acts);
+    q('wait').appendChild(li); q('wait-box').hidden = false;
+  }
+  function settled(mid) { var el = id('w' + mid); if (el) el.parentNode.removeChild(el); q('wait-box').hidden = !q('wait').children.length; }
+
+  // ------------------------------------------------------------- settings
+  function paint(next) {
+    set = next;
+    [].forEach.call(q('show').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === set.show)); });
+    q('open').setAttribute('aria-checked', String(set.open));
+    q('backup').setAttribute('aria-checked', String(set.backup));
+    id('dk-slow').value = String([0, 3, 10, 30, 60].filter(function (n) { return n >= set.slow; })[0] || 60);
+    q('card-off').hidden = !set.card;
+    // A box someone is typing in is left alone.
+    fill('dk-topic', set.topic); fill('dk-words', set.words.join(', '));
+    if (set.card) { fill('dk-card', set.card.text); fill('dk-url', set.card.url); fill('dk-label', set.card.url ? set.card.label : ''); }
+  }
+  function fill(name, value) { var el = id(name); if (document.activeElement !== el) el.value = value || ''; }
+
+  q('show').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) send({ t: 'set', show: b.getAttribute('data-value') }); });
+  q('open').addEventListener('click', function () { send({ t: 'set', open: !set.open }); });
+  q('backup').addEventListener('click', function () { send({ t: 'set', backup: !set.backup }); });
+  id('dk-slow').addEventListener('change', function () { send({ t: 'set', slow: Number(this.value) }); });
+
+  function form(name, fn) { q(name).addEventListener('submit', function (e) { e.preventDefault(); fn(); }); }
+  form('topic-form', function () { if (send({ t: 'set', topic: id('dk-topic').value })) toast('Saved.'); });
+  form('words-form', function () { if (send({ t: 'set', words: id('dk-words').value })) toast('Saved.'); });
+  form('card-form', function () {
+    if (!id('dk-card').value.trim()) { toast('Write what the card should say.'); return; }
+    send({ t: 'card', text: id('dk-card').value, url: id('dk-url').value.trim(), label: id('dk-label').value });
+  });
+  q('card-off').addEventListener('click', function () {
+    if (send({ t: 'card', text: '' })) q('card-form').reset();
+  });
+  form('gift-form', function () {
+    var sum = Number(id('dk-gift-sum').value.replace(/[$,\s]/g, ''));
+    if (!id('dk-gift-name').value.trim() || !(sum >= 1)) { toast('Enter a name and an amount of $1 or more.'); return; }
+    if (send({ t: 'gift', name: id('dk-gift-name').value, amount: sum, text: id('dk-gift-text').value })) q('gift-form').reset();
+  });
+  form('say', function () { var i = id('dk-say'); if (i.value.trim() && send({ t: 'say', text: i.value })) i.value = ''; });
+
+  // ------------------------------------------------------------- people
+  function people(box, items, note, label, again, fn) {
+    q(box).textContent = '';
+    items.forEach(function (p) {
+      var li = make('li'), who = make('span', '', p.name), small = note(p);
+      if (small) who.appendChild(make('small', '', small));
+      li.appendChild(who); li.appendChild(again ? sure(label, again, function () { fn(p); }) : act(label, function () { fn(p); }));
+      q(box).appendChild(li);
+    });
+  }
+  function blocked(items) {
+    q('blocked-box').hidden = !items.length;
+    people('blocked', items, function (p) { return p.email; }, 'Unblock', '', function (p) { send({ t: 'unblock', pid: p.id }); });
+  }
+  function helpers(items) {
+    people('helpers', items, function () { return ''; }, 'Switch off', 'Switch off this link?', function (p) { send({ t: 'helper-drop', pid: p.id }); });
+  }
+  form('helper-form', function () { var i = id('dk-helper'); if (i.value.trim() && send({ t: 'helper-add', name: i.value })) i.value = ''; });
+  var freshLink = '';
+  q('copy').addEventListener('click', function () {
+    (navigator.clipboard ? navigator.clipboard.writeText(freshLink) : Promise.reject()).then(function () { toast('Copied. Send it only to that person.'); })
+      .catch(function () { window.prompt('Copy this link:', freshLink); });
+  });
+
+  // ------------------------------------------------------------- the connection
+  function connect() {
+    if (!key) { locked('Open this page with the private link you were given, or paste it here.'); return; }
+    var self = ws = new WebSocket(address + '/desk');
+    ws.onopen = function () { heard = Date.now(); ws.send(JSON.stringify({ t: 'key', key: key })); };
+    ws.onclose = function (e) {
+      if (ws !== self) return;
+      ws = null;
+      if (stop) return;
+      if (e.code === 1008 && /switched off/.test(e.reason)) { try { localStorage.removeItem(SAVED); } catch (err) {} locked('This link was switched off. Ask Jordan for a new one.'); return; }
+      fails++; q('off').hidden = false;
+      if (!q('lock').hidden) q('lock-note').textContent = 'The chat service did not answer. Trying again.';
+      setTimeout(connect, Math.min(15000, 800 * Math.pow(2, Math.min(fails, 5))));
+    };
+    ws.onmessage = function (e) {
+      heard = Date.now();
+      if (e.data === 'pong') return;
+      var d = JSON.parse(e.data);
+      if (d.t === 'desk') {
+        fails = 0; owner = d.me.owner;
+        q('lock').hidden = true; q('work').hidden = false; q('off').hidden = true;
+        q('me').textContent = 'Signed in as ' + d.me.name + '.';
+        list.textContent = ''; d.list.forEach(function (m) { add(m, true); });
+        q('wait').textContent = ''; q('wait-box').hidden = true; d.wait.forEach(waiting);
+        blocked(d.blocked); q('helpers-box').hidden = !owner; helpers(d.helpers);
+        paint(d.set); count(d.n);
+      } else if (d.t === 'msg') { add(d.m); settled(d.m.id); }
+      else if (d.t === 'gone-msg') d.ids.forEach(function (n) { settled(n); if (all[n] && id('m' + n)) { all[n].state = 'gone'; add(all[n]); } });
+      else if (d.t === 'wait') waiting(d.m);
+      else if (d.t === 'set') paint(d.set);
+      else if (d.t === 'count') count(d.n);
+      else if (d.t === 'blocked') blocked(d.list);
+      else if (d.t === 'helpers') {
+        helpers(d.list);
+        q('fresh').hidden = !d.fresh;
+        if (d.fresh) {
+          freshLink = location.origin + '/live/desk/#k=' + d.fresh.key;
+          q('fresh-note').textContent = 'The private link for ' + d.fresh.name + ' is ready. It is shown only now, so copy it before you leave this page.';
+        }
+      } else if (d.t === 'no') {
+        if (d.to === 'key') { stop = true; try { localStorage.removeItem(SAVED); } catch (err) {} locked(d.why); ws.close(); }
+        else toast(d.why);
+      }
+    };
+  }
+  function count(n) { q('count').textContent = n; q('count-word').textContent = n === 1 ? 'person on the page' : 'people on the page'; }
+  setInterval(function () {
+    if (!ws || ws.readyState !== 1) return;
+    if (heard && Date.now() - heard > 70000) { ws.close(); return; }
+    ws.send('ping');
+  }, 25000);
+  connect();
+})();

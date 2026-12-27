@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live desk — Zion Media team</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0911">
+<!-- Light or dark, set before anything is drawn: the visitor's own choice, else their device's. -->
+<script>(function(d){var t;try{t=localStorage.getItem('zs-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})(document.documentElement);</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<link rel="stylesheet" href="/home-gather.css?v=063e1ce2">
+<link rel="stylesheet" href="/desk.css?v=18c6b03a">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+</head>
+<body class="desk-page">
+
+<!-- THE TEAM'S PAGE for the live chat. It opens only with a private link (/live/desk/#k=...), which this page
+     remembers and takes out of the address bar. What each person may do is decided by the chat service, not here. -->
+<main id="desk" data-room="wss://chat.zionstreaming.com">
+
+  <section class="lock" data-desk="lock">
+    <h1>The live desk</h1>
+    <p data-desk="lock-note" role="status">Opening the desk.</p>
+    <form data-desk="key-form" hidden>
+      <label for="dk-key">Paste your private link</label>
+      <input id="dk-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="zh-btn">Open the desk</button>
+    </form>
+  </section>
+
+  <div class="work" data-desk="work" hidden>
+    <header class="work__head">
+      <h1>The live desk</h1>
+      <p><strong data-desk="count">0</strong> <span data-desk="count-word">people on the page</span></p>
+      <p class="work__me"><span data-desk="me"></span> <a class="zh-link" href="/live/" target="_blank" rel="noopener">See the live page</a></p>
+      <p class="work__off" data-desk="off" role="status" hidden>Connection lost. Trying again.</p>
+    </header>
+
+    <div class="work__grid">
+      <div class="work__chat zh-panel">
+        <h2>Chat</h2>
+        <div class="talk__scroll">
+          <ol class="talk" data-desk="list" role="log" aria-label="Messages" tabindex="0"></ol>
+          <button type="button" class="talk__more" data-desk="more" hidden>New messages</button>
+        </div>
+        <form class="talk__say" data-desk="say">
+          <label class="dk-hide" for="dk-say">Write as the team</label>
+          <input id="dk-say" type="text" maxlength="600" autocomplete="off" placeholder="Write as the team">
+          <button type="submit" class="zh-btn">Send</button>
+        </form>
+      </div>
+
+      <div class="work__side">
+        <section class="zh-panel">
+          <h2>The show</h2>
+          <p>What everyone sees on the live page. Automatic follows the clock.</p>
+          <div class="pick" role="group" aria-label="The show" data-desk="show">
+            <button type="button" data-value="auto">Automatic</button>
+            <button type="button" data-value="soon">Not started</button>
+            <button type="button" data-value="live">We are live</button>
+            <button type="button" data-value="ended">Ended</button>
+          </div>
+          <form class="line" data-desk="topic-form">
+            <label for="dk-topic">Tonight's title</label>
+            <div><input id="dk-topic" type="text" maxlength="90" autocomplete="off"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
+          </form>
+        </section>
+
+        <section class="zh-panel" data-desk="wait-box" hidden>
+          <h2>Super Chats to approve</h2>
+          <ul class="wait" data-desk="wait"></ul>
+        </section>
+
+        <section class="zh-panel">
+          <h2>Team card</h2>
+          <p>Stays at the top of the chat until you take it down: a scripture, a link, a next step.</p>
+          <form data-desk="card-form">
+            <label for="dk-card">What it says</label>
+            <input id="dk-card" type="text" maxlength="240" autocomplete="off">
+            <label for="dk-url">Link, if there is one</label>
+            <input id="dk-url" type="url" maxlength="500" autocomplete="off" placeholder="https://">
+            <label for="dk-label">Words on the link</label>
+            <input id="dk-label" type="text" maxlength="40" autocomplete="off" placeholder="Open">
+            <div class="acts"><button type="submit" class="zh-btn">Show the card</button><button type="button" class="zh-btn zh-btn--line" data-desk="card-off" hidden>Take it down</button></div>
+          </form>
+        </section>
+
+        <section class="zh-panel">
+          <h2>Super Chat thank-you</h2>
+          <p>Shows a gold thank-you in the chat. Use the name and amount from the Stripe email.</p>
+          <form data-desk="gift-form">
+            <div class="two">
+              <div><label for="dk-gift-name">Name</label><input id="dk-gift-name" type="text" maxlength="40" autocomplete="off"></div>
+              <div><label for="dk-gift-sum">Dollars</label><input id="dk-gift-sum" type="text" inputmode="decimal" maxlength="8" autocomplete="off"></div>
+            </div>
+            <label for="dk-gift-text">Their message</label>
+            <input id="dk-gift-text" type="text" maxlength="300" autocomplete="off">
+            <div class="acts"><button type="submit" class="zh-btn">Show the thank-you</button></div>
+          </form>
+        </section>
+
+        <section class="zh-panel">
+          <h2>Chat rules</h2>
+          <div class="rule"><span>Chat is open</span><button type="button" class="flip" role="switch" aria-checked="true" aria-label="Chat is open" data-desk="open"></button></div>
+          <div class="rule"><label for="dk-slow">Wait between messages</label>
+            <select id="dk-slow"><option value="0">1 second</option><option value="3">3 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+          <div class="rule"><span>Use OneStream's chat instead<small>The backup, if ours misbehaves. It changes every page at once.</small></span><button type="button" class="flip" role="switch" aria-checked="false" aria-label="Use OneStream's chat instead" data-desk="backup"></button></div>
+          <form class="line" data-desk="words-form">
+            <label for="dk-words">Extra blocked words, with commas between them</label>
+            <div><input id="dk-words" type="text" maxlength="2000" autocomplete="off"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
+          </form>
+        </section>
+
+        <section class="zh-panel" data-desk="blocked-box" hidden>
+          <h2>Blocked people</h2>
+          <ul class="people" data-desk="blocked"></ul>
+        </section>
+
+        <section class="zh-panel" data-desk="helpers-box" hidden>
+          <h2>Who can open this desk</h2>
+          <p>Each helper gets a private link. Switch it off here at any time.</p>
+          <ul class="people" data-desk="helpers"></ul>
+          <div class="fresh" data-desk="fresh" hidden>
+            <p data-desk="fresh-note"></p>
+            <button type="button" class="zh-btn" data-desk="copy">Copy the link</button>
+          </div>
+          <form class="line" data-desk="helper-form">
+            <label for="dk-helper">Add a helper</label>
+            <div><input id="dk-helper" type="text" maxlength="30" autocomplete="off" placeholder="Their name"><button type="submit" class="zh-btn zh-btn--line">Make a link</button></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <p class="toast" data-desk="toast" role="alert" hidden></p>
+</main>
+
+<script src="/desk.js?v=5c10d1ab" defer></script>
+</body>
+</html>

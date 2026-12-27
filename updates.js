@@ -92,6 +92,7 @@
 
   // ------------------------------------------------------------- next broadcast
   var START = Date.parse('2026-12-28T02:00:00Z'); // Sunday December 27, 7:00 PM Mountain
+  window.ZM_START = START; // the live page's opening screen counts down to it
   var LIVE_MS = 2 * 60 * 60 * 1000;
   var customNext = '';
   var ON_LIVE = location.pathname.indexOf('/live') === 0;

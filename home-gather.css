@@ -100,6 +100,11 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
 .zh-hero h1 span { display: block; white-space: nowrap; }
 .zh-hero h1 i { font-weight: 500; color: #e6c67f; }
 .zh-hero__theme { margin-bottom: 26px; font: italic 500 clamp(26px, 2.2vw, 33px)/1.2 var(--serif); }
+.zh-hero__go { display: flex; flex-wrap: wrap; gap: 12px 14px; }
+/* The hero is dark in both themes, so the outlined button keeps light words and a dark backing. */
+.zh-hero .zh-btn--line { background: rgba(9,7,16,.5); color: #f7f2e8; }
+.zh-btn--yt { gap: 10px; }
+.zh-btn--yt img { flex: none; width: 26px; height: 26px; }
 
 /* ---- sections ---- */
 .zh-sec { padding-top: clamp(46px, 5vw, 76px); }

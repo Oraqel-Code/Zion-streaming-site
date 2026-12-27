@@ -47,7 +47,8 @@
 
   // One line per place. Add the address and remove the slashes to switch a place on.
   var PLACES = [
-    { logo: 'rumble.svg', name: 'Rumble', url: RUMBLE, line: 'Live Sunday, December 27. Our video library is moving here.', featured: true },
+    { name: 'Our live page', url: '/live/', line: 'Watch live here Sunday, December 27, with live chat.', featured: true },
+    { logo: 'rumble.svg', name: 'Rumble', url: RUMBLE, line: 'Live shows. Our video library is moving here.' },
     { logo: 'twitch.svg', name: 'Twitch', url: 'https://www.twitch.tv/zionstreamingtv', line: 'Live shows' },
     { logo: 'kick.svg', name: 'Kick', url: 'https://kick.com/zionstreamingtv', line: 'Live shows' },
     { logo: 'x.svg', name: 'X', url: 'https://x.com/zionstreaming', line: 'Live shows, announcements and clips' },
@@ -75,7 +76,7 @@
     var box = q('tiles');
     if (!box) return;
     var list = PLACES.map(function (p) {
-      var own = watch.filter(function (w) { return host(w.url) === host(p.url); })[0];
+      var own = host(p.url) && watch.filter(function (w) { return host(w.url) === host(p.url); })[0];
       return { logo: p.logo, name: p.name, line: p.line, featured: p.featured, url: own ? own.url : p.url };
     });
     var extra = watch.filter(function (w) {
@@ -83,7 +84,8 @@
     }).map(function (w) { return { name: w.label, line: 'Watch here', url: w.url }; });
     list.splice.apply(list, [1, 0].concat(extra));
     box.innerHTML = list.map(function (p) {
-      return '<a class="zm-tile' + (p.featured ? ' zm-tile--featured' : '') + '" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
+      // Our own pages open in the same tab; other sites open in a new one.
+      return '<a class="zm-tile' + (p.featured ? ' zm-tile--featured' : '') + '" href="' + esc(p.url) + '"' + (host(p.url) ? ' target="_blank" rel="noopener"' : '') + '>' +
         glyph(p) +
         '<span class="zm-tile__text"><span class="zm-tile__name">' + esc(p.name) + '</span><span class="zm-tile__line">' + esc(p.line) + '</span></span>' +
         '<span class="zm-tile__arrow" aria-hidden="true">&rarr;</span></a>';
@@ -101,12 +103,12 @@
   function show(name, on) { var el = q(name); if (el) el.hidden = !on; }
   function set(name, text) { var el = q(name); if (el && el.textContent !== String(text)) el.textContent = text; }
 
-  // During the show, the button on the home and updates pages opens our own live page, not Rumble.
+  // Until the show is over, the button on the home and updates pages opens our own live page.
+  // After it, the button offers the replay on Rumble.
   function aimState() {
     var el = q('state');
     if (!el) return;
-    var left = START - Date.now();
-    var here = !ON_LIVE && left <= 0 && left > -LIVE_MS;
+    var here = !ON_LIVE && START - Date.now() > -LIVE_MS;
     var url = here ? '/live/' : rumbleUrl;
     if (el.getAttribute('href') === url) return;
     el.setAttribute('href', url);
@@ -146,13 +148,9 @@
     lastWatch = key;
     drawPlaces(watch);
     var rumble = watch.filter(function (w) { return host(w.url) === 'rumble.com'; })[0];
-    var main = rumble || watch[0];
-    var btn = q('primary');
-    if (btn) {
-      btn.setAttribute('href', main ? main.url : RUMBLE);
-      set('primary-label', !main || rumble ? 'Watch on Rumble' : /^watch\b/i.test(main.label) ? main.label : 'Watch on ' + main.label);
-    }
+    // The main watch buttons always open our own live page. The smaller Rumble links follow the address the team posted.
     rumbleUrl = rumble ? rumble.url : RUMBLE;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zm="rumble"]'), function (a) { a.setAttribute('href', rumbleUrl); });
     aimState();
   }
 

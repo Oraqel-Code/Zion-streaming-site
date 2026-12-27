@@ -690,3 +690,12 @@
   .zm-page .btn:hover, .zm-tile:hover { transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---- 2026-12-27: the main watch buttons open our own live page; Rumble is the smaller link ---- */
+.mission__also { margin: 16px 0 0; font-size: 19px; color: var(--text-soft); }
+.mission__also a { display: inline-block; padding: 12px 2px; }
+.mission__also a, .zm-qa p a { color: var(--blue-bright); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.zm-broadcast a.zm-broadcast__state { max-width: 440px; margin-left: auto; margin-right: auto; }
+.zm-broadcast a.zm-broadcast__state[hidden] { display: none; }
+/* A last row with fewer places sits in the middle, not against the left edge. */
+.zm-gold .zm-tiles { justify-content: center; }

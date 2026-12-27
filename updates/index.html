@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Archivo+Black&amp;family=Archivo:wght@600;800&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=0f7118c4">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/updates.css?v=39081858">
+<link rel="stylesheet" href="/updates.css?v=15708c1c">
 <link rel="stylesheet" href="/updates-hero.css?v=097159d7">
 <noscript><style>.zm-count{display:none !important}</style></noscript>
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
@@ -96,9 +96,10 @@
         <p class="mission__strong">The work goes on. The fire still burns.</p>
       </div>
       <div class="mission__actions">
-        <a href="https://rumble.com/user/zionmedia" class="btn mission__btn" data-zm="primary" target="_blank" rel="noopener"><span data-zm="primary-label">Watch on Rumble</span> <span class="arrow"></span></a>
+        <a href="/live/" class="btn mission__btn">Watch live <span class="arrow"></span></a>
         <a href="#signup" class="btn btn--ghost mission__btn">Stay Connected</a>
       </div>
+      <p class="mission__also">Also live on <a href="https://rumble.com/user/zionmedia" data-zm="rumble" target="_blank" rel="noopener">Rumble</a></p>
     </div>
   </div>
   <div class="mission__embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -120,10 +121,10 @@
           <div><span class="zm-count__n" data-zm="hours">--</span><span class="zm-count__u">hours</span></div>
           <div><span class="zm-count__n" data-zm="minutes">--</span><span class="zm-count__u">minutes</span></div>
         </div>
-        <a class="btn zm-broadcast__state" data-zm="state" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener" hidden>Live now on Rumble</a>
-        <p class="zm-broadcast__where" data-zm="live-line">Live on Rumble</p>
+        <a class="btn zm-broadcast__state" data-zm="state" href="/live/" hidden>Watch live now</a>
+        <a class="btn zm-broadcast__state" data-zm="live-line" href="/live/">Watch on our live page</a>
         <a class="zm-broadcast__cal" data-zm="ics" href="/updates/sunday-broadcast.ics">Add to calendar</a>
-        <p><a class="zm-broadcast__cal" href="/live/">Watch here on our live page</a></p>
+        <p><a class="zm-broadcast__cal" href="https://rumble.com/user/zionmedia" data-zm="rumble" target="_blank" rel="noopener">Also live on Rumble</a></p>
       </div>
     </div>
   </div>
@@ -133,9 +134,14 @@
   <div class="wrap">
     <h2 class="zm-h2">Where to find us</h2>
     <div class="zm-tiles" data-zm="tiles">
-        <a class="zm-tile zm-tile--featured" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener">
+        <a class="zm-tile zm-tile--featured" href="/live/">
+          <span class="zm-tile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+          <span class="zm-tile__text"><span class="zm-tile__name">Our live page</span><span class="zm-tile__line">Watch live here Sunday, December 27, with live chat.</span></span>
+          <span class="zm-tile__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a class="zm-tile" href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener">
           <span class="zm-tile__glyph zm-tile__glyph--brand" aria-hidden="true"><img src="/images/brands/rumble.svg" width="54" height="54" alt=""></span>
-          <span class="zm-tile__text"><span class="zm-tile__name">Rumble</span><span class="zm-tile__line">Live Sunday, December 27. Our video library is moving here.</span></span>
+          <span class="zm-tile__text"><span class="zm-tile__name">Rumble</span><span class="zm-tile__line">Live shows. Our video library is moving here.</span></span>
           <span class="zm-tile__arrow" aria-hidden="true">&rarr;</span>
         </a>
         <a class="zm-tile" href="https://www.twitch.tv/zionstreamingtv" target="_blank" rel="noopener">
@@ -230,11 +236,11 @@
         </details>
         <details class="zm-qa">
           <summary>Where do I watch now?</summary>
-          <p>Live on Rumble on Sunday, December 27 at 7:00 PM Mountain. Every other place we publish is linked on this page.</p>
+          <p>On our own live page, <a href="/live/">zionstreaming.com/live</a>, Sunday, December 27 at 7:00 PM Mountain. The show also goes to Rumble, and every other place we publish is linked on this page.</p>
         </details>
         <details class="zm-qa">
           <summary>How can I help?</summary>
-          <p>Follow us on Rumble, sign up for email updates on this page, and share this page with someone who watches.</p>
+          <p>Watch with us on our live page, follow us on Rumble, sign up for email updates on this page, and share this page with someone who watches.</p>
         </details>
     </div>
   </div>
@@ -358,7 +364,7 @@
 </footer>
 
 <script src="/site.js?v=645f8a9a" defer></script>
-<script src="/updates.js?v=295ecaa7" defer></script>
+<script src="/updates.js?v=48741071" defer></script>
 <script src="/updates-sound.js?v=7158bd25" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

@@ -94,7 +94,18 @@
   }
 
   // ------------------------------------------------------------- next broadcast
+  /* The team sets the next show on /live/desk/, in the box "Next show". The chat service gives it to every page.
+     The date on the next line is only used when the service does not answer. */
   var START = Date.parse('2026-12-28T02:00:00Z'); // Sunday December 27, 7:00 PM Mountain
+  var TITLE = '';
+  var SERVICE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799' : 'https://chat.zionstreaming.com';
+  var REMEMBER = 'zm-show';
+  var fromTeam = false; // this show came from the team, not from the line above
+  var answered = false; // the service has told us so on this visit
+  try {
+    var last = JSON.parse(localStorage.getItem(REMEMBER) || 'null');
+    if (last && last.at > START) { START = last.at; TITLE = String(last.title || ''); fromTeam = true; }
+  } catch (e) {}
   window.ZM_START = START; // the live page's opening screen counts down to it
   var LIVE_MS = 2 * 60 * 60 * 1000;
   var customNext = '';
@@ -103,6 +114,52 @@
 
   function show(name, on) { var el = q(name); if (el) el.hidden = !on; }
   function set(name, text) { var el = q(name); if (el && el.textContent !== String(text)) el.textContent = text; }
+
+  /** The start in Mountain Time, whatever clock the visitor has. */
+  function mountain(parts) { parts.timeZone = 'America/Denver'; return new Date(START).toLocaleString('en-US', parts).replace(/\u202f/g, ' '); }
+
+  /** Takes a show from the service. The live page also calls this, because it hears about a change first. */
+  function useShow(at, title) {
+    at = Number(at) || 0; title = String(title || '');
+    if (!at) return;
+    var same = fromTeam && at === START && title === TITLE;
+    if (same && answered) return;
+    START = at; TITLE = title; fromTeam = answered = true;
+    try { localStorage.setItem(REMEMBER, JSON.stringify({ at: at, title: title })); } catch (e) {}
+    window.ZM_START = START;
+    tick();
+    if (!same) document.dispatchEvent(new Event('zm-show'));
+  }
+  window.zmUseShow = useShow;
+
+  function askShow() {
+    return fetch(SERVICE + '/next').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) useShow(d.at, d.title); }).catch(function () { /* the date we have stays */ });
+  }
+
+  /** Do the words the team posted name the same day and hour as the show we already count down to? */
+  function sameTime(text) {
+    var day = mountain({ month: 'short', day: 'numeric' }).split(' ');
+    var time = /^(\d+):(\d\d) (.)/.exec(mountain({ hour: 'numeric', minute: '2-digit' }));
+    return new RegExp('\\b' + day[0] + '[a-z]*\\.?\\s*' + day[1] + '\\b', 'i').test(text) &&
+      new RegExp('\\b' + time[1] + (time[2] === '00' ? '(:00)?' : ':' + time[2]) + '\\s*' + time[3], 'i').test(text);
+  }
+
+  /** Every place on the page that says when the show is: data-zm-when="full", "day", "time" or "answer". */
+  function sayWhen(ahead) {
+    var day = mountain({ weekday: 'long', month: 'long', day: 'numeric' });
+    var time = mountain({ hour: 'numeric', minute: '2-digit' }) + ' Mountain';
+    var words = {
+      full: day + ', ' + time, day: day, time: time,
+      answer: ahead ? ', ' + day + ' at ' + time : ''
+    };
+    [].forEach.call(document.querySelectorAll('[data-zm-when]'), function (el) {
+      var text = words[el.getAttribute('data-zm-when')];
+      if (el.textContent !== text) el.textContent = text;
+    });
+    var line = 'Watch live here' + (ahead ? ' ' + day : '') + ', with live chat.';
+    if (PLACES[0].line !== line) { PLACES[0].line = line; drawPlaces(watching); }
+  }
 
   // Until the show is over, the button on the home and updates pages opens our own live page.
   // After it, the button offers the replay on Rumble.
@@ -121,8 +178,14 @@
     if (!q('count')) return;
     var left = START - Date.now();
     var started = left <= 0;
-    // Words the team posted replace the built-in date and countdown, unless they name the same time.
-    var custom = !!customNext && !(/dec(ember|\.)?\s*27/i.test(customNext) && /\b7(:00)?\s*p/i.test(customNext));
+    // Words posted at theziongathering.com/updates-admin replace the date and countdown, unless they name the
+    // same time, or the team has set a show that is still ahead.
+    var custom = !!customNext && !(fromTeam && !started) && !sameTime(customNext);
+    var cal = q('ics');
+    if (cal && answered) cal.setAttribute('href', SERVICE + '/next.ics');
+    sayWhen(!custom && left > -LIVE_MS);
+    set('next-title', TITLE);
+    show('next-title', !custom && !!TITLE);
     // The live page reads this to light its "On air" sign.
     document.documentElement.setAttribute('data-broadcast', custom ? 'custom' : !started ? 'soon' : left > -LIVE_MS ? 'live' : 'over');
     set('next', customNext);
@@ -130,7 +193,7 @@
     show('next-default', !custom);
     show('count', !custom && !started);
     show('live-line', !custom && !started);
-    show('ics', !custom && !started);
+    show('ics', !custom && !started && (answered || !fromTeam)); // never a calendar file for another date
     show('state', !custom && started);
     set('next-label', !custom && started ? 'Broadcast' : 'Next broadcast');
     set('state', left > -LIVE_MS ? (ON_LIVE ? 'Live now on Rumble' : 'Watch live now') : 'Watch the replay on Rumble');
@@ -142,11 +205,12 @@
     set('minutes', mins % 60);
   }
 
-  var lastWatch = '';
+  var lastWatch = '', watching = [];
   function useWatch(watch) {
     var key = JSON.stringify(watch);
     if (key === lastWatch) return;
     lastWatch = key;
+    watching = watch;
     drawPlaces(watch);
     var rumble = watch.filter(function (w) { return host(w.url) === 'rumble.com'; })[0];
     // The main watch buttons always open our own live page. The smaller Rumble links follow the address the team posted.
@@ -160,6 +224,14 @@
     tick();
     setInterval(tick, 15000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    if (window.fetch) {
+      askShow();
+      // The live page is told by its chat the moment the team saves, so it asks only once.
+      if (!ON_LIVE) {
+        setInterval(function () { if (!document.hidden) askShow(); }, 60000);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) askShow(); });
+      }
+    }
   }
 
   // ------------------------------------------------------------- the feed

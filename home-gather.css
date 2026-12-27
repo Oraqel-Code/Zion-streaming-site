@@ -78,6 +78,8 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
 .zh-cast { border-block: 1px solid var(--line); }
 .zh-cast .zh-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; padding-block: 3px; }
 .zh-cast strong { margin-right: 10px; font-weight: 700; color: var(--gold-text); }
+.zh-cast__title { display: block; font: 600 26px/1.15 var(--serif); font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+.zh-cast__what { flex: 1 1 420px; min-width: 0; padding-block: 6px; }
 .zh-cast__count { display: flex; gap: 14px; color: var(--mute); }
 .zh-cast__count b { font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
 .zh-cast__go { display: flex; flex-wrap: wrap; gap: 0 20px; }

@@ -228,6 +228,7 @@
     // A box someone is typing in is left alone.
     fill('dk-topic', set.topic); fill('dk-words', set.words.join(', '));
     if (set.card) { fill('dk-card', set.card.text); fill('dk-url', set.card.url); fill('dk-label', set.card.url ? set.card.label : ''); }
+    nextShow();
   }
   function fill(name, value) { var el = id(name); if (document.activeElement !== el) el.value = value || ''; }
   var onPage = 0;
@@ -264,6 +265,53 @@
     if (send({ t: 'gift', name: id('dk-gift-name').value, amount: sum, text: id('dk-gift-text').value })) q('gift-form').reset();
   });
   form('say', function () { var i = id('dk-say'); if (i.value.trim() && send({ t: 'say', text: i.value })) i.value = ''; });
+
+  // ------------------------------------------------------------- the next show
+  /* Everything here is in Mountain Time, wherever the helper is. The chat service checks the date and turns it into a moment. */
+  var day = id('dk-next-date'), time = id('dk-next-time'), name = id('dk-next-title');
+  var typing = false, over = false, last = '';
+  function clock(at) { return new Date(at).toLocaleString('sv-SE', { timeZone: 'America/Denver', dateStyle: 'short', timeStyle: 'short' }); } // 2027-01-03 19:00
+  function plain(stamp) {
+    var at = new Date(stamp.replace(' ', 'T') + ':00Z');
+    if (isNaN(at)) return '';
+    function part(o) { o.timeZone = 'UTC'; return at.toLocaleString('en-US', o); }
+    return part({ weekday: 'long', month: 'long', day: 'numeric' }) + ', ' + (part({ hour: 'numeric', minute: '2-digit' }) + ' Mountain').replace(/\s/g, '\u00a0'); // the time stays on one line
+  }
+  function weekLater(date) { return new Date(Date.parse(date + 'T00:00:00Z') + 7 * 86400000).toISOString().slice(0, 10); }
+
+  function nextShow() {
+    var now = clock(Date.now()), at = set.startAt ? clock(set.startAt) : '', ahead = at > now;
+    var box = q('next-now').firstElementChild, key = at + ahead + set.topic;
+    if (key !== last) {
+      last = key; box.textContent = at ? 'Saved now' : 'Nothing is saved here yet. The pages use the date built into the site.';
+      if (at) box.appendChild(make('strong', '', plain(at)));
+      if (at && set.topic) box.appendChild(make('span', '', set.topic));
+      if (at && !ahead) box.appendChild(document.createTextNode('That time has passed. When the show is over, set the next one.'));
+    }
+    day.min = now.slice(0, 10);
+    if (typing) return;
+    // Once a show has passed, the box offers the same hour a week later. Until one is saved, that is Sunday at 7:00 PM.
+    var parts = (at || '2026-12-27 19:00').split(' ');
+    if (!ahead) while (parts.join(' ') <= now) parts[0] = weekLater(parts[0]);
+    day.value = parts[0]; time.value = parts[1]; name.value = ahead ? set.topic : '';
+    preview();
+  }
+  function preview() {
+    var words = day.value && time.value ? plain(day.value + ' ' + time.value.slice(0, 5)) : '';
+    var same = set.startAt && clock(set.startAt) === day.value + ' ' + time.value.slice(0, 5);
+    q('next-will').textContent = 'The pages will say: ' + words;
+    q('next-will').hidden = !words || !!same;
+  }
+  function answer(why, ask) {
+    over = !!ask;
+    q('next-wrong').textContent = why; q('next-wrong').hidden = !why;
+    q('next-save').textContent = ask ? 'Yes, it is over. Save' : 'Save the next show';
+    q('next-wait').hidden = !ask;
+  }
+  q('next-form').addEventListener('input', function () { typing = true; answer(''); preview(); });
+  q('next-wait').addEventListener('click', function () { answer(''); });
+  form('next-form', function () { send({ t: 'next', date: day.value, time: time.value, title: name.value, over: over }); });
+  function savedShow(at) { typing = false; answer(''); nextShow(); toast('Saved. The pages now say ' + plain(clock(at)) + '.'); }
 
   // ------------------------------------------------------------- people
   function people(box, items, note, label, again, fn) {
@@ -329,6 +377,7 @@
       else if (d.t === 'gone-msg') d.ids.forEach(function (n) { settled(n); if (all[n] && id('m' + n)) { all[n].state = 'gone'; add(all[n]); } });
       else if (d.t === 'wait') waiting(d.m);
       else if (d.t === 'set') paint(d.set);
+      else if (d.t === 'next') savedShow(d.at);
       else if (d.t === 'count') count(d.n);
       else if (d.t === 'blocked') blocked(d.list);
       else if (d.t === 'mods') moderators(d.list);
@@ -341,12 +390,14 @@
         }
       } else if (d.t === 'no') {
         if (d.to === 'key') { stop = true; try { localStorage.removeItem(SAVED); } catch (err) {} locked(d.why); ws.close(); }
+        else if (d.to === 'next') answer(d.why, d.ask);
         else toast(d.why);
       }
     };
   }
   function count(n) { q('count').textContent = n; q('count-word').textContent = n === 1 ? 'person on the page' : 'people on the page'; onPage = n; turnout(); }
   setInterval(function () {
+    if (!q('work').hidden) nextShow();
     if (!ws || ws.readyState !== 1) return;
     if (heard && Date.now() - heard > 70000) { ws.close(); return; }
     ws.send('ping');

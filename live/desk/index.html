@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
-<link rel="stylesheet" href="/home-gather.css?v=8ba56470">
-<link rel="stylesheet" href="/desk.css?v=b3f4ebb3">
+<link rel="stylesheet" href="/home-gather.css?v=1ff4b74b">
+<link rel="stylesheet" href="/desk.css?v=db8526a1">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 </head>
 <body class="desk-page">
@@ -75,7 +75,7 @@
             <button type="button" data-value="ended">Ended</button>
           </div>
           <form class="line" data-desk="topic-form">
-            <label for="dk-topic">Tonight's title</label>
+            <label for="dk-topic">Title of the show</label>
             <div><input id="dk-topic" type="text" maxlength="90" autocomplete="off"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
           </form>
           <div class="rule rule--count"><span>Show the number watching<small>Viewers see it at the top of the chat.</small></span><button type="button" class="flip" role="switch" aria-checked="false" aria-label="Show the number watching" data-desk="counter"></button></div>
@@ -83,7 +83,7 @@
             <label for="dk-person">Watching together in person</label>
             <div><input id="dk-person" type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="0"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
           </form>
-          <p class="count-note">Count only the people really in the room. It goes back to 0 when you press Ended.</p>
+          <p class="count-note">Count only the people really in the room. It goes back to 0 when you press Ended or save the next show.</p>
           <p class="count-sum" data-desk="sum">0 on the page + 0 in person = 0 watching. Viewers do not see this number.</p>
         </section>
 
@@ -91,6 +91,23 @@
           <h2>Super Chats on their way</h2>
           <p>Each one shows in the chat by itself after 30 seconds. To keep one back, press Stop the countdown. Changing the name or message stops it too.</p>
           <ul class="wait" data-desk="wait"></ul>
+        </section>
+
+        <section class="zh-panel" data-desk="next-box">
+          <h2>Next show</h2>
+          <p>After every show, set the next one here. The home, updates and live pages go back to the countdown by themselves.</p>
+          <div class="now" data-desk="next-now"><p></p></div>
+          <form data-desk="next-form" novalidate>
+            <div class="two two--even">
+              <div><label for="dk-next-date">Date</label><input id="dk-next-date" type="date" required></div>
+              <div><label for="dk-next-time">Start, Mountain Time</label><input id="dk-next-time" type="time" required></div>
+            </div>
+            <label for="dk-next-title">Title</label>
+            <input id="dk-next-title" type="text" maxlength="90" autocomplete="off" required placeholder="What the show is about">
+            <p class="will" data-desk="next-will" hidden></p>
+            <p class="wrong" data-desk="next-wrong" role="alert" hidden></p>
+            <div class="acts"><button type="submit" class="zh-btn" data-desk="next-save">Save the next show</button><button type="button" class="zh-btn zh-btn--line" data-desk="next-wait" hidden>Not yet</button></div>
+          </form>
         </section>
 
         <details class="zh-panel">
@@ -177,6 +194,6 @@
   <p class="toast" data-desk="toast" role="alert" hidden></p>
 </main>
 
-<script src="/desk.js?v=38aec90b" defer></script>
+<script src="/desk.js?v=673c5c9c" defer></script>
 </body>
 </html>

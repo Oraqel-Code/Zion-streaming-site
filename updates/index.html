@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Archivo+Black&amp;family=Archivo:wght@600;800&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=0f7118c4">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/updates.css?v=15708c1c">
+<link rel="stylesheet" href="/updates.css?v=f25ac30e">
 <link rel="stylesheet" href="/updates-hero.css?v=097159d7">
 <noscript><style>.zm-count{display:none !important}</style></noscript>
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
@@ -111,9 +111,10 @@
     <div class="zm-broadcast">
       <div class="zm-broadcast__core">
         <h2 class="zm-label" data-zm="next-label">Next broadcast</h2>
+        <p class="zm-broadcast__title" data-zm="next-title" hidden></p>
         <div data-zm="next-default">
-          <p class="zm-broadcast__date">Sunday, December 27</p>
-          <p class="zm-broadcast__time">7:00 PM Mountain</p>
+          <p class="zm-broadcast__date" data-zm-when="day">Sunday, December 27</p>
+          <p class="zm-broadcast__time" data-zm-when="time">7:00 PM Mountain</p>
         </div>
         <p class="zm-broadcast__custom" data-zm="next" hidden></p>
         <div class="zm-count" data-zm="count" role="timer" aria-label="Time until the broadcast">
@@ -241,7 +242,7 @@
         </details>
         <details class="zm-qa">
           <summary>Where do I watch now?</summary>
-          <p>On our own live page, <a href="/live/">zionstreaming.com/live</a>, Sunday, December 27 at 7:00 PM Mountain. The show also goes to Rumble, and every other place we publish is linked on this page.</p>
+          <p>On our own live page, <a href="/live/">zionstreaming.com/live</a><span data-zm-when="answer">, Sunday, December 27 at 7:00 PM Mountain</span>. The show also goes to Rumble, and every other place we publish is linked on this page.</p>
         </details>
         <details class="zm-qa">
           <summary>How can I help?</summary>
@@ -369,7 +370,7 @@
 </footer>
 
 <script src="/site.js?v=645f8a9a" defer></script>
-<script src="/updates.js?v=48231188" defer></script>
+<script src="/updates.js?v=cf1624bb" defer></script>
 <script src="/updates-sound.js?v=7158bd25" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

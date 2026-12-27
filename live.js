@@ -1,7 +1,7 @@
 /* The live page: the opening screen over the player, the chat, reactions, team cards and thank-yous.
 
    Three things decide what a visitor sees:
-     the clock     window.ZM_START, set by /updates.js (the one place the broadcast time lives)
+     the clock     window.ZM_START, kept by /updates.js: the show the team saved on /live/desk/, or the date in that file
      the team      what they press on /live/desk/
      the stream    whether Rumble says we are on air, asked through the chat service
    If the chat service cannot be reached, the page shows OneStream's own chat instead and goes by the clock. */
@@ -96,23 +96,20 @@
     stage = next;
     room.setAttribute('data-stage', next);
     document.documentElement.classList.toggle('is-live', next === 'live');
-    var cover = q('opening'), main = q('main'), skip = q('skip');
+    var cover = q('opening'), skip = q('skip');
     var hide = next === 'live' || (opened && next !== 'ended');
     if (next !== 'live') put('badge', next === 'ended' ? 'The show has ended' : next === 'near' ? 'Starting any moment' : 'Next broadcast');
     q('clock').hidden = next !== 'soon'; q('local').hidden = next !== 'soon';
     put('skip', next === 'ended' ? 'Back to the player' : 'Open the player now');
-    // The player is the gold button and comes first. After the show, the replay is.
-    var first = next === 'ended' ? main : skip, second = first === main ? skip : main;
-    first.className = 'zh-btn'; second.className = 'opening__plain'; first.parentNode.insertBefore(first, second);
+    // The player is the gold button. After the show, the replay is: it comes first on the page and shows only then.
+    skip.className = next === 'ended' ? 'opening__plain' : 'zh-btn';
     if (next === 'ended') {
       put('title', 'Thank you for watching.');
       put('line', 'The replay goes up on Rumble.');
-      main.href = 'https://rumble.com/user/zionmedia'; main.target = '_blank'; main.rel = 'noopener'; main.hidden = false;
-      main.querySelector('span').textContent = 'Watch on Rumble';
-      main.removeAttribute('data-zm');
     } else {
       title();
-      if (next === 'near') { put('line', 'We are about to begin. Stay right here.'); main.hidden = true; }
+      if (next === 'near') put('line', 'We are about to begin. Stay right here.');
+      else if (next === 'soon' && before) put('line', LINES[0]);
     }
     // A page that has been open for a while gets a fresh player when the show starts.
     if (next === 'live' && before && Date.now() - loadedAt > 3 * MINUTE && !opened) frame.src = frame.getAttribute('src');
@@ -139,7 +136,8 @@
     opened = true; q('opening').hidden = true; room.classList.remove('is-covered'); frame.focus();
   });
 
-  if (start) {
+  function where() {
+    if (!start) return;
     var there = new Date(start), here = '';
     try {
       var mountain = there.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Denver' });
@@ -148,6 +146,13 @@
       put('local', here === mountain ? 'Sunday, 7:00 PM Mountain'.replace(/^\w+/, day).replace(/7:00 PM/, mountain) : day + ', ' + here + ' where you are');
     } catch (e) { /* the date above still says it */ }
   }
+  where();
+  // The team set another show: forget what we knew about the last one, and put the artwork back.
+  document.addEventListener('zm-show', function () {
+    if (start === window.ZM_START) return;
+    start = window.ZM_START; air = null; offFor = 0; opened = false;
+    where(); change(decide(Date.now())); draw();
+  });
 
   // ------------------------------------------------------------- the view
   var view = q('view');
@@ -406,6 +411,7 @@
   function apply(next) {
     var closed = set.open;
     set = next;
+    if (window.zmUseShow) window.zmUseShow(set.startAt, set.topic);
     useChat(set.backup ? 'theirs' : 'own');
     card(); title(); forms(); draw();
     if (closed && !set.open) tell('');

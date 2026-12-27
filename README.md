@@ -46,7 +46,9 @@ Any text edit can be done directly on GitHub by clicking the pencil icon on the 
 
 ## The live page (rebuilt 2026-12-26)
 
-- The broadcast date and time live in one place: `START` at the top of `updates.js`. The opening screen, countdown and "Live now" sign follow it.
+- The team sets the next show (date, Mountain Time start, title) in the box "Next show" on `/live/desk/`. The home, updates and live pages and the calendar file follow it; nothing in this repository needs to change.
+- The chat service gives the saved show out at `https://chat.zionstreaming.com/next` and `/next.ics`. If it does not answer, a page uses the last show that browser heard of, then `START` in `updates.js` with the words typed in the HTML and `updates/sunday-broadcast.ics`.
+- Any element with `data-zm-when="full"`, `"day"`, `"time"` or `"answer"` is filled with the date by `updates.js`. Never type a show date anywhere else.
 - The chat, reactions, team card and thank-yous come from the chat service at `chat.zionstreaming.com` (its code is in the private `zion-streaming` repository, folder `live-room`). The team runs it from `/live/desk/` with a private link. Never put a private link in this public repository.
 - If the chat service does not answer, the page switches by itself to OneStream's own chat. The desk can switch it by hand too.
 - The page uses `home-gather.css` for its look and `live.css` for its own parts. It does not load `styles.css`.

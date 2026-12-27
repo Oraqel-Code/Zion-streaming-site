@@ -233,6 +233,18 @@ html[data-broadcast="live"] .live-page .onair__lamp {
 html[data-broadcast="live"] .live-page .sr--idle { display: none; }
 html[data-broadcast="live"] .live-page .sr--live { display: block; }
 
+/* ---- show time on phones: the picture comes first. The channel notice, the page title and the
+   Super Chat line step aside, so the video is on the first screen and not a scroll away. ---- */
+@media (max-width: 899px) {
+  html[data-broadcast="live"] .live-page .zm-notice { display: none; }
+  html[data-broadcast="live"] .zm-gold.live-page .mission__eyebrow,
+  html[data-broadcast="live"] .zm-gold.live-page .stage__title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-broadcast="live"] .zm-gold.live-page .stage { padding-top: 14px; }
+  html[data-broadcast="live"] .live-page .marquee { padding: 6px 4px 14px; }
+  html[data-broadcast="live"] .live-page .live__super--top { margin-bottom: 14px; }
+  html[data-broadcast="live"] .live-page .live__super--top .live__super-line { display: none; }
+}
+
 /* ---- under the stage ---- */
 .live-page .live__super { display: grid; gap: 12px; max-width: 520px; margin: clamp(26px, 3vw, 36px) auto 0; text-align: center; }
 .zm-gold.live-page .live__super .btn { border-radius: 12px; }

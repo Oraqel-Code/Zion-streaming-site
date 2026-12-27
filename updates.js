@@ -94,9 +94,24 @@
   var START = Date.parse('2026-12-28T02:00:00Z'); // Sunday December 27, 7:00 PM Mountain
   var LIVE_MS = 2 * 60 * 60 * 1000;
   var customNext = '';
+  var ON_LIVE = location.pathname.indexOf('/live') === 0;
+  var rumbleUrl = RUMBLE;
 
   function show(name, on) { var el = q(name); if (el) el.hidden = !on; }
   function set(name, text) { var el = q(name); if (el && el.textContent !== String(text)) el.textContent = text; }
+
+  // During the show, the button on the home and updates pages opens our own live page, not Rumble.
+  function aimState() {
+    var el = q('state');
+    if (!el) return;
+    var left = START - Date.now();
+    var here = !ON_LIVE && left <= 0 && left > -LIVE_MS;
+    var url = here ? '/live/' : rumbleUrl;
+    if (el.getAttribute('href') === url) return;
+    el.setAttribute('href', url);
+    if (here) { el.removeAttribute('target'); el.removeAttribute('rel'); }
+    else { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+  }
 
   function tick() {
     if (!q('count')) return;
@@ -114,7 +129,8 @@
     show('ics', !custom && !started);
     show('state', !custom && started);
     set('next-label', !custom && started ? 'Broadcast' : 'Next broadcast');
-    set('state', left > -LIVE_MS ? 'Live now on Rumble' : 'Watch the replay on Rumble');
+    set('state', left > -LIVE_MS ? (ON_LIVE ? 'Live now on Rumble' : 'Watch live now') : 'Watch the replay on Rumble');
+    aimState();
     if (started) return;
     var mins = Math.ceil(left / 60000);
     set('days', Math.floor(mins / 1440));
@@ -135,8 +151,8 @@
       btn.setAttribute('href', main ? main.url : RUMBLE);
       set('primary-label', !main || rumble ? 'Watch on Rumble' : /^watch\b/i.test(main.label) ? main.label : 'Watch on ' + main.label);
     }
-    var state = q('state');
-    if (state) state.setAttribute('href', rumble ? rumble.url : RUMBLE);
+    rumbleUrl = rumble ? rumble.url : RUMBLE;
+    aimState();
   }
 
   useWatch([]);

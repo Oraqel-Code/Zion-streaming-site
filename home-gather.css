@@ -286,10 +286,15 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   .zh-people { display: block; }
   .zh-people li { padding: 5px 0; }
   .zh-about__foot .zh-link { display: block; margin: 0; }
-  .zh-partners { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 12px; scroll-padding-inline: var(--gutter); }
-  .zh-partner { flex: 0 0 min(80vw, 310px); scroll-snap-align: start; }
+  .zh-partners { grid-template-columns: minmax(0, 1fr); }
   .zh-partner__logo img { height: 160px; }
+  .zh-foot .zh-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .zh-foot__two ul { columns: auto; }
+  .zh-foot ul:not(.zh-social) a, .zh-foot__brand a:not(.zh-logo), .zh-foot__legal a { min-height: 44px; padding-block: 9px; }
+  /* Padding on an inline link widens the tap area without moving the words around it. */
+  .zh-form__fine a, .zh-gather__more p .zh-link { padding-block: 12px; }
 }
+@media (max-width: 379px) { .zh-foot .zh-wrap { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 599px) {
   .zh-shows { gap: 12px; }
   .zh-show { height: 220px; padding: 14px; }
@@ -300,7 +305,7 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   .zh-form .zh-btn { width: 100%; }
   .gathering__row { grid-template-columns: 92px 1fr; }
 }
-@media (max-width: 349px) { :root { --gutter: 14px; } .zh-shows, .zh-foot .zh-wrap { grid-template-columns: minmax(0, 1fr); } .zh-foot__two ul { columns: auto; } }
+@media (max-width: 349px) { :root { --gutter: 14px; } .zh-shows { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }

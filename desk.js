@@ -56,10 +56,10 @@
 
   function act(label, fn) { var b = make('button', '', label); b.type = 'button'; b.addEventListener('click', fn); return b; }
   /* Blocking takes everything a person said off the page, so it asks for a second press. */
-  function sure(label, again, fn) {
+  function sure(label, again, fn, look) {
     var timer = 0, b = act(label, function () {
       if (b.className) { clearTimeout(timer); fn(); return; }
-      b.className = 'is-sure'; b.textContent = again;
+      b.className = look || 'is-sure'; b.textContent = again;
       timer = setTimeout(function () { b.className = ''; b.textContent = label; }, 4000);
     });
     return b;
@@ -70,6 +70,7 @@
     var p = make('p', 'say__text');
     p.appendChild(make('b', '', m.name));
     if (m.kind === 'team') p.appendChild(make('i', '', 'Team'));
+    if (m.pid && mods[m.pid]) p.appendChild(make('i', 'is-mod', 'Moderator'));
     if (m.kind === 'super') p.appendChild(make('i', '', dollars(m.amount)));
     p.appendChild(document.createTextNode(' ' + m.text));
     li.appendChild(p);
@@ -78,11 +79,12 @@
     else {
       acts.appendChild(act('Remove', function () { send({ t: 'remove', id: m.id }); }));
       if (m.pid) acts.appendChild(sure('Block', 'Block ' + m.name + '?', function () { send({ t: 'block', pid: m.pid }); }));
+      if (m.pid && !mods[m.pid]) acts.appendChild(sure('Make moderator', 'Yes, make moderator', function () { send({ t: 'mod-add', pid: m.pid }); }, 'is-yes'));
     }
     li.appendChild(acts);
     return li;
   }
-  var all = {};
+  var all = {}, mods = {};
   function add(m, quiet) {
     all[m.id] = m;
     var li = row(m), was = id('m' + m.id), follow = quiet || stick;
@@ -161,6 +163,14 @@
     q('blocked-box').hidden = !items.length;
     people('blocked', items, function (p) { return p.email; }, 'Unblock', '', function (p) { send({ t: 'unblock', pid: p.id }); });
   }
+  function moderators(items) {
+    var was = mods; mods = {};
+    items.forEach(function (p) { mods[p.id] = 1; });
+    people('mods', items, function (p) { return 'Added by ' + p.by; }, 'Take away', 'Yes, take it away', function (p) { send({ t: 'mod-drop', pid: p.id }); });
+    q('mods-none').hidden = !!items.length;
+    // Only the messages of the person who changed are drawn again.
+    Object.keys(all).forEach(function (n) { var m = all[n]; if (m.pid && !was[m.pid] !== !mods[m.pid] && id('m' + n)) add(m); });
+  }
   function helpers(items) {
     people('helpers', items, function () { return ''; }, 'Switch off', 'Switch off this link?', function (p) { send({ t: 'helper-drop', pid: p.id }); });
   }
@@ -193,6 +203,7 @@
         fails = 0; owner = d.me.owner;
         q('lock').hidden = true; q('work').hidden = false; q('off').hidden = true;
         q('me').textContent = 'Signed in as ' + d.me.name + '.';
+        moderators(d.mods || []);
         list.textContent = ''; d.list.forEach(function (m) { add(m, true); });
         q('wait').textContent = ''; q('wait-box').hidden = true; d.wait.forEach(waiting);
         blocked(d.blocked); q('helpers-box').hidden = !owner; helpers(d.helpers);
@@ -203,6 +214,7 @@
       else if (d.t === 'set') paint(d.set);
       else if (d.t === 'count') count(d.n);
       else if (d.t === 'blocked') blocked(d.list);
+      else if (d.t === 'mods') moderators(d.list);
       else if (d.t === 'helpers') {
         helpers(d.list);
         q('fresh').hidden = !d.fresh;

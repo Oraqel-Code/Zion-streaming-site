@@ -140,10 +140,26 @@
 .msg__gift { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 16px 8px; background: rgba(120,78,10,.16); font-size: 19px; }
 .msg__sum { font: 700 26px/1 var(--serif); font-variant-numeric: lining-nums; }
 .msg--super .msg__text { padding: 10px 16px 14px; font: 600 23px/1.24 var(--serif); font-variant-numeric: lining-nums; }
+/* Moderators: a badge for everyone, and three dots only they see. */
+.msg__mod { background: none; border: 1.5px solid var(--gold); color: var(--gold-text); }
+.msg__dots { display: none; }
+.is-mod .msg--chat { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; }
+.is-mod .msg--chat .msg__dots { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--mute); }
+.is-mod .msg__dots:hover, .is-mod .msg__dots[aria-expanded="true"] { background: var(--gold); color: #1a1206; }
+.is-mod .msg--chat:has(.msg__mod) .msg__dots { visibility: hidden; }
+.msg__acts { display: none; grid-column: 1 / -1; gap: 8px; padding: 8px 0 6px; }
+.is-mod .msg__acts { display: flex; flex-wrap: wrap; }
+.msg__acts button { min-height: 46px; padding: 6px 22px; border: 2px solid var(--field); border-radius: 99px; background: var(--bg); font-size: 20px; font-weight: 700; }
+.msg__acts button:hover { border-color: var(--gold); background: var(--gold); color: #1a1206; }
+.msg__acts button.is-sure { border-color: #b3261e; background: #b3261e; color: #fff; }
+.msg--undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0; padding: 4px 6px 4px 16px; border: 1.5px solid var(--gold); border-radius: 14px; font-weight: 600; }
+.msg--undo span { min-width: 0; overflow-wrap: anywhere; }
+.msg--undo button { flex: none; min-height: 44px; padding: 4px 20px; border-radius: 99px; background: var(--gold); color: #1a1206; font-size: 20px; font-weight: 700; }
 .chat__more { position: absolute; left: 50%; bottom: 12px; min-height: 44px; padding: 6px 22px; border-radius: 99px; background: var(--gold); color: #1a1206; font-size: 18px; font-weight: 700; transform: translateX(-50%); box-shadow: 0 10px 26px -8px rgba(0,0,0,.7); }
 
 .chat__foot { padding: 12px 14px 12px; border-top: 1px solid var(--line); background: var(--card); }
 .chat__note { margin-bottom: 10px; padding: 9px 14px; border: 1.5px solid #e08a6a; border-radius: 12px; font-size: 18px; font-weight: 600; line-height: 1.35; }
+.chat__note.is-good { border-color: var(--gold); }
 .chat__open { width: 100%; min-height: 54px; padding: 8px 20px; border: 2px solid var(--field); border-radius: 99px; background: var(--bg); font-size: 20px; font-weight: 700; color: var(--gold-text); }
 .chat__open:hover:not([disabled]) { background: var(--gold); border-color: var(--gold); color: #1a1206; }
 .chat__open[disabled] { cursor: default; font-weight: 500; color: var(--mute); }

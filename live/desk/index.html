@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=8ba56470">
-<link rel="stylesheet" href="/desk.css?v=18c6b03a">
+<link rel="stylesheet" href="/desk.css?v=75a71fb9">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 </head>
 <body class="desk-page">
@@ -120,16 +120,23 @@
           <ul class="people" data-desk="blocked"></ul>
         </section>
 
+        <section class="zh-panel">
+          <h2>Moderators</h2>
+          <p>They can remove messages and block people, right on the live page. To add one, press Make moderator beside anything that person wrote in the chat.</p>
+          <p data-desk="mods-none"><strong>No moderators yet.</strong></p>
+          <ul class="people" data-desk="mods"></ul>
+        </section>
+
         <section class="zh-panel" data-desk="helpers-box" hidden>
-          <h2>Who can open this desk</h2>
-          <p>Each helper gets a private link. Switch it off here at any time.</p>
+          <h2>Admins</h2>
+          <p>An admin can use everything on this page, and can make moderators. Each admin gets a private link. Only you can add an admin or switch one off.</p>
           <ul class="people" data-desk="helpers"></ul>
           <div class="fresh" data-desk="fresh" hidden>
             <p data-desk="fresh-note"></p>
             <button type="button" class="zh-btn" data-desk="copy">Copy the link</button>
           </div>
           <form class="line" data-desk="helper-form">
-            <label for="dk-helper">Add a helper</label>
+            <label for="dk-helper">Add an admin</label>
             <div><input id="dk-helper" type="text" maxlength="30" autocomplete="off" placeholder="Their name"><button type="submit" class="zh-btn zh-btn--line">Make a link</button></div>
           </form>
         </section>
@@ -140,6 +147,6 @@
   <p class="toast" data-desk="toast" role="alert" hidden></p>
 </main>
 
-<script src="/desk.js?v=be43ccc4" defer></script>
+<script src="/desk.js?v=4dd6fbc5" defer></script>
 </body>
 </html>

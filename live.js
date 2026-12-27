@@ -176,10 +176,27 @@
   if (window.ResizeObserver) new ResizeObserver(function () { if (stick) toEnd(); }).observe(list);
   more.addEventListener('click', toEnd);
 
-  function tell(text, stay) {
-    note.textContent = text || ''; note.hidden = !text;
+  function tell(text, stay, good) {
+    note.textContent = text || ''; note.hidden = !text; note.classList.toggle('is-good', !!good);
     clearTimeout(noteTimer);
     if (text && !stay) noteTimer = setTimeout(function () { note.hidden = true; }, 6000);
+  }
+  /* What a moderator just did, with a way back, right where the message was. It stays until the next thing they do, or 20 seconds. */
+  var undone = 0, undoTimer = 0;
+  function did(d) {
+    clearTimeout(undoTimer);
+    var old = document.getElementById('m' + undone);
+    if (old && old.classList.contains('msg--undo')) drop([undone]);
+    undone = 0;
+    if (d.do === 'undo' || document.getElementById('m' + d.id)) return;
+    var li = make('li', 'msg msg--undo'), b = make('button', '', 'Undo');
+    li.id = 'm' + (undone = d.id);
+    li.appendChild(make('span', '', d.do === 'block' ? d.name + ' is blocked.' : 'Message removed.'));
+    b.type = 'button'; b.addEventListener('click', function () { send({ t: 'mod', do: 'undo', id: d.id }); });
+    li.appendChild(b);
+    place(li, d.id); list.classList.remove('is-empty');
+    if (stick) toEnd();
+    undoTimer = setTimeout(did, 20000, { do: 'undo' });
   }
   function dollars(cents) { return '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100); }
   function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 6; return h; }
@@ -208,18 +225,52 @@
     p.appendChild(document.createTextNode(' '));
     words(p, m.text, m.kind === 'team');
     li.appendChild(p);
+    if (m.kind === 'chat') { dots(li, m); if (m.mod) badge(li, true); }
     return li;
   }
 
+  /* The badge everyone sees beside a moderator's name. A moderator's own messages have no dots: only an admin can touch those. */
+  function badge(li, on) {
+    var name = li.querySelector('.msg__name'), was = li.querySelector('.msg__mod');
+    if (on && !was) name.insertAdjacentElement('afterend', make('span', 'msg__team msg__mod', 'Moderator'));
+    if (!on && was) was.parentNode.removeChild(was);
+  }
+  /* Only moderators see these. The chat service checks every press, so showing them would give nobody anything. */
+  function dots(li, m) {
+    var b = make('button', 'msg__dots', '\u22ef'), acts = null, sure = 0;
+    b.type = 'button'; b.setAttribute('aria-label', 'Moderate this message from ' + m.name); b.setAttribute('aria-expanded', 'false');
+    function shut() { clearTimeout(sure); if (acts) li.removeChild(acts); acts = null; b.setAttribute('aria-expanded', 'false'); }
+    b.addEventListener('click', function () {
+      if (acts) { shut(); return; }
+      acts = make('div', 'msg__acts');
+      var off = make('button', '', 'Remove'), block = make('button', '', 'Block');
+      off.type = block.type = 'button';
+      off.addEventListener('click', function () { send({ t: 'mod', do: 'remove', id: m.id }); });
+      block.addEventListener('click', function () {
+        if (block.className) { send({ t: 'mod', do: 'block', id: m.id }); return; }
+        block.className = 'is-sure'; block.textContent = 'Block ' + m.name + '?';
+        sure = setTimeout(function () { block.className = ''; block.textContent = 'Block'; }, 4000);
+      });
+      acts.appendChild(off); acts.appendChild(block); li.appendChild(acts);
+      b.setAttribute('aria-expanded', 'true');
+      acts.scrollIntoView({ block: 'nearest' });
+    });
+    li.appendChild(b);
+  }
+
+  // One that was put back goes where it was.
+  function place(li, id) {
+    var after = list.lastElementChild;
+    while (after && Number(after.id.slice(1)) > id) after = after.previousElementSibling;
+    list.insertBefore(li, after ? after.nextElementSibling : list.firstChild);
+  }
   function add(m, quiet) {
-    if (document.getElementById('m' + m.id)) return;
+    var was = document.getElementById('m' + m.id);
+    if (was) { if (!was.classList.contains('msg--undo')) return; list.removeChild(was); }
     var follow = quiet || stick || mine[m.id];
     var li = row(m);
     if (quiet) li.classList.add('is-old');
-    // One that was put back goes where it was.
-    var after = list.lastElementChild;
-    while (after && Number(after.id.slice(1)) > m.id) after = after.previousElementSibling;
-    list.insertBefore(li, after ? after.nextElementSibling : list.firstChild);
+    place(li, m.id);
     while (list.children.length > KEEP) list.removeChild(list.firstChild);
     list.classList.remove('is-empty');
     if (follow) toEnd(); else more.hidden = false;
@@ -247,7 +298,7 @@
 
   // ------------------------------------------------------------- the chat: writing
   var join = q('join'), say = q('say'), open = q('open'), me = q('me'), text = document.getElementById('lv-text');
-  var who = read(SAVED), named = false, joinShown = 0, joining = false;
+  var who = read(SAVED), named = false, joinShown = 0, joining = false, isMod = false;
 
   function canWrite() { return online && set.open && !set.backup; }
   function forms() {
@@ -259,7 +310,8 @@
     open.disabled = !ok;
     open.textContent = !online ? 'Connecting to the chat' : !set.open ? 'The chat is closed right now' : 'Join the chat';
     me.hidden = !named;
-    if (named) me.querySelector('span').textContent = 'You are ' + who.name + '.';
+    room.classList.toggle('is-mod', named && isMod);
+    if (named) me.querySelector('span').textContent = 'You are ' + who.name + (isMod ? ', a moderator.' : '.');
   }
   open.addEventListener('click', function () {
     join.hidden = false; joinShown = Date.now(); forms(); tell('');
@@ -288,7 +340,7 @@
     if (!send({ t: 'say', text: value })) tell('The chat is reconnecting. Your message is still here.');
   }
   q('leave').addEventListener('click', function () {
-    named = false; who = null; write(SAVED, null); send({ t: 'leave' }); join.reset(); forms();
+    named = isMod = false; did({ do: 'undo' }); who = null; write(SAVED, null); send({ t: 'leave' }); join.reset(); forms();
   });
 
   // ------------------------------------------------------------- reactions
@@ -357,13 +409,17 @@
       } else if (d.t === 'set') apply(d.set);
       else if (d.t === 'msg') add(d.m);
       else if (d.t === 'gone-msg') drop(d.ids);
+      else if (d.t === 'did') did(d);
+      else if (d.t === 'mods') d.ids.forEach(function (id) { var el = document.getElementById('m' + id); if (el) badge(el, d.on); });
       else if (d.t === 'taps') {
         Object.keys(own).forEach(function (k) { var n = d[k] - Math.min(d[k], own[k]); own[k] = Math.max(0, own[k] - d[k]); flood(k, n); });
       } else if (d.t === 'sent') { mine[d.id] = 1; text.value = ''; grow(); tell(''); toEnd(); }
       else if (d.t === 'me') {
-        joining = false; named = true; who = { name: d.name, token: d.token || (who && who.token) }; write(SAVED, who);
+        var picked = 'mod' in d && !d.token && named && !!d.mod !== isMod; // changed while they were here, not on arrival
+        joining = false; named = true; isMod = !!d.mod; who = { name: d.name, token: d.token || (who && who.token) }; write(SAVED, who);
         forms(); tell(''); if (d.token) text.focus();
-      } else if (d.t === 'gone') { named = false; who = null; write(SAVED, null); forms(); }
+        if (picked) { tell(isMod ? 'You are now a moderator. Press the three dots beside a message to remove it or block the person.' : 'You are no longer a moderator.', isMod, true); if (!isMod) did({ do: 'undo' }); }
+      } else if (d.t === 'gone') { named = isMod = false; who = null; write(SAVED, null); forms(); }
       else if (d.t === 'no') { joining = false; tell(d.why, d.to === 'join'); }
       else if (d.t === 'air') { air = d.on; offFor = air === false ? offFor || Date.now() : 0; draw(); }
     };

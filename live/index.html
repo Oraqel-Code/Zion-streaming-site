@@ -24,8 +24,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
-<link rel="stylesheet" href="/home-gather.css?v=063e1ce2">
-<link rel="stylesheet" href="/live.css?v=d82fc491">
+<link rel="stylesheet" href="/home-gather.css?v=5e1dc0b4">
+<link rel="stylesheet" href="/foot.css?v=fe8931b2">
+<link rel="stylesheet" href="/live.css?v=7d5b30f9">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -178,13 +179,13 @@
   </div>
 </section>
 
-<section class="zh-wrap lv-also" aria-label="Other places to watch">
-  <p>Also live on</p>
+<section class="zh-wrap zh-find" aria-label="Follow Zion Media">
+  <p>Find us on</p>
   <ul class="zh-social">
     <li><a href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener"><img src="/images/brands/rumble.svg" width="28" height="28" alt="">Rumble</a></li>
     <li><a href="https://x.com/zionstreaming" target="_blank" rel="noopener"><img src="/images/brands/x.svg" width="28" height="28" alt="">X</a></li>
-    <li><a href="https://www.twitch.tv/zionstreamingtv" target="_blank" rel="noopener"><img src="/images/brands/twitch.svg" width="28" height="28" alt="">Twitch</a></li>
-    <li><a href="https://kick.com/zionstreamingtv" target="_blank" rel="noopener"><img src="/images/brands/kick.svg" width="28" height="28" alt="">Kick</a></li>
+    <li><a href="https://www.instagram.com/zionstreaming/" target="_blank" rel="noopener"><img src="/images/brands/instagram.svg" width="28" height="28" alt="">Instagram</a></li>
+    <li><a href="https://www.bitchute.com/channel/VCfR4bfALdpU" target="_blank" rel="noopener"><img src="/images/brands/bitchute.png" width="28" height="28" alt="">BitChute</a></li>
   </ul>
   <!-- SHANE ON YOUTUBE. Shane asked for this on 2026-12-27. It opens his own channel with the Subscribe box. -->
   <a class="zh-btn zh-btn--line zh-btn--yt" href="https://www.youtube.com/@ShaneBaldwin911?sub_confirmation=1" target="_blank" rel="noopener"><img src="/images/brands/youtube.svg" width="26" height="26" alt="">Subscribe to Shane on YouTube</a>
@@ -209,11 +210,15 @@
           <p class="zh-form__fine">We use this only for Zion Media updates. We never sell it. Every email has a link to stop them. See our <a href="/privacy-policy.html">privacy policy</a>.</p>
         </form>
       </div>
-      <div id="zm-done-card" hidden>
+      <div class="zh-done" id="zm-done-card" hidden>
+        <span class="zh-done__tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <h2>You are on the list</h2>
-        <p id="zm-done-who"></p>
-        <p>We will email you when there is news. It is posted on our <a class="zh-link" href="/updates/">Updates page</a> first.</p>
-        <button type="button" class="zh-again" id="zm-not-me">Sign up with a different email</button>
+        <p class="zh-done__who" id="zm-done-who"></p>
+        <p>We will email you when there is news.</p>
+        <div class="zh-done__go">
+          <a class="zh-btn" href="/updates/">Read the latest</a>
+          <button type="button" class="zh-btn zh-btn--line" id="zm-not-me">Use another email</button>
+        </div>
       </div>
     </div>
     <!-- SUPPORT: Stripe payment pages for Zion Streaming LLC. To remove, delete this block. -->
@@ -229,34 +234,13 @@
 </section>
 </main>
 
-<footer class="zh-foot">
-  <div class="zh-wrap">
-    <!-- SOCIAL LINKS: the same list is in every page's footer. Logos live in /images/brands/. -->
-    <div class="zh-foot__follow">
-      <h3>Follow Zion Media</h3>
-      <ul class="zh-social">
-        <li><a href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener"><img src="/images/brands/rumble.svg" width="28" height="28" loading="lazy" alt="">Rumble</a></li>
-        <li><a href="https://odysee.com/@ZionMedia:d" target="_blank" rel="noopener"><img src="/images/brands/odysee.svg" width="28" height="28" loading="lazy" alt="">Odysee</a></li>
-        <li><a href="https://www.bitchute.com/channel/VCfR4bfALdpU" target="_blank" rel="noopener"><img src="/images/brands/bitchute.png" width="28" height="28" loading="lazy" alt="">BitChute</a></li>
-        <li><a href="https://www.twitch.tv/zionstreamingtv" target="_blank" rel="noopener"><img src="/images/brands/twitch.svg" width="28" height="28" loading="lazy" alt="">Twitch</a></li>
-        <li><a href="https://kick.com/zionstreamingtv" target="_blank" rel="noopener"><img src="/images/brands/kick.svg" width="28" height="28" loading="lazy" alt="">Kick</a></li>
-        <li><a href="https://www.instagram.com/zionstreaming/" target="_blank" rel="noopener"><img src="/images/brands/instagram.svg" width="28" height="28" loading="lazy" alt="">Instagram</a></li>
-        <li><a href="https://x.com/zionstreaming" target="_blank" rel="noopener"><img src="/images/brands/x.svg" width="28" height="28" loading="lazy" alt="">X</a></li>
-        <li><a href="https://www.tiktok.com/@zionstreaming" target="_blank" rel="noopener"><img src="/images/brands/tiktok.svg" width="28" height="28" loading="lazy" alt="">TikTok</a></li>
-        <li><a href="https://zionstreaming.substack.com" target="_blank" rel="noopener"><img src="/images/brands/substack.svg" width="28" height="28" loading="lazy" alt="">Substack</a></li>
-        <li><a href="https://discord.com/invite/e9yVQjNVRW" target="_blank" rel="noopener"><img src="/images/brands/discord.svg" width="28" height="28" loading="lazy" alt="">Discord</a></li>
-        <li><a href="https://open.spotify.com/show/1yGg83HdSmHNABPeVVvT4j" target="_blank" rel="noopener"><img src="/images/brands/spotify.svg" width="28" height="28" loading="lazy" alt="">Spotify</a></li>
-        <li><a href="https://podcasts.apple.com/us/podcast/zion-media/id1817265894" target="_blank" rel="noopener"><img src="/images/brands/applepodcasts.svg" width="28" height="28" loading="lazy" alt="">Apple Podcasts</a></li>
-      </ul>
-    </div>
-    <div class="zh-foot__brand">
-      <a class="zh-logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" loading="lazy" alt="Zion Streaming"></a>
-      <p>Exploring spirit. Defending truth. Amplifying light.</p>
-      <a href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a>
-    </div>
-    <div class="zh-foot__two">
-      <h3>Explore</h3>
-      <ul>
+<!-- FOOTER: the same on every page, styled by /foot.css. Change one, change them all. -->
+<footer class="zf">
+  <div class="zf__break"><i aria-hidden="true"></i><p><span>Exploring spirit.</span> <span>Defending truth.</span> <span>Amplifying light.</span></p><i aria-hidden="true"></i></div>
+  <div class="zf__in">
+    <a class="zf__logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" loading="lazy" alt="Zion Streaming"></a>
+    <div>
+      <ul class="zf__links" aria-label="Pages">
         <li><a href="/live/">Watch live</a></li>
         <li><a href="/shows/">Shows</a></li>
         <li><a href="https://www.theziongathering.com">Gatherings</a></li>
@@ -266,17 +250,35 @@
         <li><a href="https://zionstreaming.printify.me/">Merch</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
+      <div class="zf__partners">
+        <p>Partners</p>
+        <ul class="zf__links" aria-label="Partners">
+          <li><a href="https://www.oraqelcode.com">Oraqel Code</a></li>
+          <li><a href="https://seerscriptures.com">SEER</a></li>
+          <li><a href="https://liveinvirtue.com">LiV Restoration</a></li>
+          <li><a href="https://www.astradust.com/?ref=JORDANBALES" target="_blank" rel="sponsored noopener">Astradust</a></li>
+        </ul>
+      </div>
     </div>
-    <div>
-      <h3>Partners</h3>
-      <ul>
-        <li><a href="https://www.oraqelcode.com">Oraqel Code</a></li>
-        <li><a href="https://seerscriptures.com">SEER</a></li>
-        <li><a href="https://liveinvirtue.com">LiV Restoration</a></li>
-        <li><a href="https://www.astradust.com/?ref=JORDANBALES" target="_blank" rel="sponsored noopener">Astradust</a></li>
-      </ul>
+    <!-- SOCIAL LINKS: the full list. The five main ones are also near the top of the home and live pages. -->
+    <ul class="zf__social" aria-label="Follow Zion Media">
+      <li><a href="https://rumble.com/user/zionmedia" target="_blank" rel="noopener" aria-label="Rumble" title="Rumble"><img src="/images/brands/rumble.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://x.com/zionstreaming" target="_blank" rel="noopener" aria-label="X" title="X"><img src="/images/brands/x.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://www.instagram.com/zionstreaming/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><img src="/images/brands/instagram.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://www.bitchute.com/channel/VCfR4bfALdpU" target="_blank" rel="noopener" aria-label="BitChute" title="BitChute"><img src="/images/brands/bitchute.png" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://odysee.com/@ZionMedia:d" target="_blank" rel="noopener" aria-label="Odysee" title="Odysee"><img src="/images/brands/odysee.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://www.twitch.tv/zionstreamingtv" target="_blank" rel="noopener" aria-label="Twitch" title="Twitch"><img src="/images/brands/twitch.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://kick.com/zionstreamingtv" target="_blank" rel="noopener" aria-label="Kick" title="Kick"><img src="/images/brands/kick.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://www.tiktok.com/@zionstreaming" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><img src="/images/brands/tiktok.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://zionstreaming.substack.com" target="_blank" rel="noopener" aria-label="Substack" title="Substack"><img src="/images/brands/substack.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://discord.com/invite/e9yVQjNVRW" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><img src="/images/brands/discord.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://open.spotify.com/show/1yGg83HdSmHNABPeVVvT4j" target="_blank" rel="noopener" aria-label="Spotify" title="Spotify"><img src="/images/brands/spotify.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+      <li><a href="https://podcasts.apple.com/us/podcast/zion-media/id1817265894" target="_blank" rel="noopener" aria-label="Apple Podcasts" title="Apple Podcasts"><img src="/images/brands/applepodcasts.svg" width="28" height="28" loading="lazy" alt=""></a></li>
+    </ul>
+    <div class="zf__legal">
+      <p>© 2026 Zion Streaming<span>. All rights reserved.</span></p>
+      <p><a href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a> <a href="/privacy-policy.html">Privacy</a> <a href="/terms-conditions.html">Terms</a></p>
     </div>
-    <p class="zh-foot__legal"><span>© 2026 Zion Streaming · All rights reserved</span> <span><a href="/privacy-policy.html">Privacy</a> · <a href="/terms-conditions.html">Terms</a></span></p>
   </div>
 </footer>
 

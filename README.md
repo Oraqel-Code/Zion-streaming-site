@@ -24,7 +24,8 @@ Static HTML, CSS, and SVG. No frameworks, no build step. Hosted on Vercel, with 
 ├── live/index.html, live.css, live.js   The live broadcast page
 ├── live/desk/index.html, desk.css, desk.js   The team's page for running the live chat (private link needed)
 ├── 404.html                    Not found
-├── styles.css                  Shared look for every page but home: colors, header, footer, panels
+├── styles.css                  Shared look for every page but home: colors, header, panels
+├── foot.css                    The footer on every page
 ├── home-gather.css, .js        Home page only: its look, light/dark switch and menu
 ├── updates.css, updates-hero.css   Updates page only
 ├── site.js                     The menu button on phones
@@ -39,7 +40,8 @@ Any text edit can be done directly on GitHub by clicking the pencil icon on the 
 
 - A changed .css or .js file needs nothing extra: browsers check for a newer copy on every visit. `python tools/stamp.py` refreshes the `?v=` numbers on the links, but it is not required.
 - A replaced picture or audio file can keep its name. Returning visitors get the new one after about an hour, sometimes one visit later.
-- The header and footer are the same HTML on every page except the home page, which has its own. Change one, change them all.
+- The footer is the same HTML on every page, styled by `foot.css`. The header is the same on every page except the home and live pages, which share their own. Change one, change them all.
+- The five main social links (Rumble, X, Facebook, Instagram, BitChute) sit near the top of the home and live pages. The full list is in the footer.
 - The security policy in `vercel.json` is report-only: it blocks nothing. A new outside script, font, frame, picture or data address belongs in it, and `python tools/stamp.py --check` names any inline code it does not list yet.
 
 ## The live page (rebuilt 2026-12-26)

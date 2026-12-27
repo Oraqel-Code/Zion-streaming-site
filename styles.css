@@ -98,13 +98,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .atmo { display: none; }
 
-main, .section, .footer { position: relative; z-index: 2; }
+main, .section { position: relative; z-index: 2; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
 .section { padding: var(--section-y) 0; }
 .section--bordered { border-top: var(--rule); }
 
 /* The inner pages and their footers are 1240 wide. */
-.zm-sub, .footer { --max: 1240px; }
+.zm-sub { --max: 1240px; }
 
 /* ============================================================
    HEADER AND MENU (the same on every page)
@@ -359,34 +359,6 @@ main, .section, .footer { position: relative; z-index: 2; }
 /* ============================================================
    FOOTER (the same on every page)
    ============================================================ */
-.footer {
-  background: var(--bg-soft);
-  color: var(--text);
-  padding: clamp(44px, 5vw, 72px) 0 32px;
-  border-top: var(--rule);
-  overflow: hidden;
-}
-.footer::before { content: ''; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 50%; height: 2px; background: var(--grad); opacity: 0.6; }
-.footer__inner { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
-.footer__top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 48px; border-bottom: var(--rule); margin-bottom: 24px; }
-@media (max-width: 900px) { .footer__top { grid-template-columns: 1fr 1fr; gap: 32px 24px; } }
-@media (max-width: 560px) { .footer__top { grid-template-columns: 1fr; } }
-.footer__brand .mark { margin-bottom: 24px; }
-.footer__brand .mark img { height: 40px; width: auto; }
-.footer__brand p { font-weight: 300; font-size: 18px; line-height: 1.55; color: var(--text-mute); max-width: 340px; }
-.footer__col h6 { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; font-weight: 700; }
-.footer__col ul { list-style: none; }
-.footer__col a { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; font-size: 18px; color: var(--text-mute); transition: color 0.2s ease; }
-.footer__col a:hover { color: var(--blue); }
-.footer__bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 20px; font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); font-weight: 500; }
-.footer__follow { padding-bottom: 36px; margin-bottom: 36px; border-bottom: var(--rule); }
-.footer__follow h6 { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; font-weight: 700; }
-.footer__follow ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; }
-.footer__follow a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px 8px 10px; border: 1px solid rgba(224, 192, 121, 0.34); border-radius: 99px; font-size: 18px; line-height: 1.2; color: var(--text-soft); transition: background 0.2s ease, color 0.2s ease; }
-.footer__follow img { width: 28px; height: 28px; flex: none; }
-.footer__follow a:hover { background: #d9b56a; color: #1a1206; }
-.footer__bottom a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; transition: color 0.2s ease; }
-.footer__bottom a:hover { color: var(--blue); }
 
 /* ============================================================
    INNER PAGES (body.zm-sub)
@@ -621,6 +593,6 @@ a.featured__visual--type:hover { transform: translateY(-3px); box-shadow: 0 0 36
   .btn:hover, a.featured__visual--type:hover { transform: none; }
 }
 @media print {
-  .masthead, .footer, .zm-notice, .grain { display: none; }
+  .masthead, .zm-notice, .grain { display: none; }
   body { background: #fff; color: #000; }
 }

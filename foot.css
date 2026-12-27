@@ -1,0 +1,65 @@
+/* ============================================================
+   THE FOOTER, the same on every page. Loaded beside styles.css or home-gather.css, and needs neither.
+   Nothing here is smaller than 17px, and every link is at least 44px tall.
+   ============================================================ */
+.zf {
+  --f-text: #f7f2e8; --f-soft: #d6cfc3; --f-line: rgba(224,192,121,.26); --f-gold: #d9b56a; --f-gold-text: #ecd6a3; --f-card: rgba(255,255,255,.05); --f-glow: rgba(224,176,92,.2); --f-logo: none;
+  position: relative; z-index: 2; padding: 26px 0 14px; color: var(--f-soft);
+  font: 400 18px/1.4 'DM Sans', -apple-system, 'Segoe UI', Arial, sans-serif;
+  background: radial-gradient(56rem 11rem at 50% 0, var(--f-glow), transparent 72%);
+}
+[data-theme="light"] .zf { --f-text: #1c1722; --f-soft: #443d49; --f-line: #e0d2b3; --f-gold: #b98a35; --f-gold-text: #74561a; --f-card: #fffdf8; --f-glow: rgba(224,182,96,.3); --f-logo: brightness(0); }
+.zf a { color: inherit; text-decoration: none; }
+.zf ul { margin: 0; padding: 0; list-style: none; }
+.zf :focus-visible { outline: 3px solid var(--f-gold); outline-offset: 2px; }
+
+/* ---- the break above it: two gold lines, a gem at each end, the words between ---- */
+.zf__break { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 72px); }
+.zf__break::before, .zf__break::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--f-gold)); }
+.zf__break::after { transform: scaleX(-1); }
+.zf__break i { flex: none; width: 11px; height: 11px; background: linear-gradient(135deg, #fff0c4, var(--f-gold) 60%, #97692a); transform: rotate(45deg); box-shadow: 0 0 18px 3px var(--f-glow); }
+.zf__break p { margin: 0 6px; font: italic 500 clamp(25px, 2.1vw, 31px)/1.2 'Cormorant Garamond', Georgia, 'Times New Roman', serif; color: var(--f-gold-text); text-align: center; }
+.zf__break p span { display: inline-block; }
+
+/* ---- logo, links, icons ---- */
+.zf__in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px clamp(24px, 2.6vw, 36px); max-width: 1360px; margin: 0 auto; padding: 18px clamp(20px, 4vw, 72px) 0; }
+.zf__logo img { display: block; width: 126px; height: auto; filter: var(--f-logo); }
+/* Set as text, so the rows come out even and no link is left alone on a line. */
+.zf__links, .zf__partners { text-wrap: balance; }
+.zf__links li, .zf__partners > p { display: inline-block; margin: 0 13px 0 0; }
+.zf__partners .zf__links { display: inline; }
+.zf__links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 500; }
+.zf__links a:hover, .zf__legal a:hover { color: var(--f-gold-text); text-decoration: underline; text-underline-offset: 5px; }
+.zf__partners > p { color: var(--f-gold-text); font-weight: 600; }
+.zf__social { display: grid; grid-template-columns: repeat(6, 46px); gap: 7px; }
+.zf__social a { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--f-line); border-radius: 50%; background: var(--f-card); transition: border-color .2s, background .2s, transform .2s; }
+.zf__social a:hover { border-color: var(--f-gold); background: var(--f-gold); transform: translateY(-2px); }
+.zf__social img { display: block; width: 28px; height: 28px; }
+
+.zf__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 26px; grid-column: 1 / -1; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--f-line); }
+.zf__legal a { display: inline-flex; align-items: center; min-height: 44px; }
+.zf__legal p { margin: 0; }
+.zf__legal p + p a { margin-left: 22px; }
+
+@media (max-width: 1099px) {
+  .zf__in { grid-template-columns: auto minmax(0, 1fr); }
+  .zf__social { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, 46px); justify-content: center; margin-top: 6px; }
+}
+@media (max-width: 699px) {
+  .zf { padding-top: 20px; }
+  .zf__break { flex-wrap: wrap; gap: 12px; }
+  .zf__break p { flex: 1 0 100%; order: 3; margin: 0; }
+  .zf__break::after { order: 2; }
+  .zf__break i + p + i { display: none; }
+  .zf__in { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: 14px; }
+  .zf__links, .zf__partners, .zf__legal { justify-content: center; text-align: center; }
+  .zf__links li, .zf__partners > p { margin: 0 10px; }
+  .zf__social { grid-template-columns: repeat(6, 46px); gap: 8px 9px; }
+  .zf__legal { width: 100%; }
+  .zf__legal p span { display: none; }
+  .zf__legal p + p a { margin: 0 8px; }
+  .zf__legal a[href^="mailto"] { display: flex; justify-content: center; }
+}
+@media (max-width: 359px) { .zf__social { grid-template-columns: repeat(4, 46px); } }
+@media (prefers-reduced-motion: reduce) { .zf__social a { transition: none; } .zf__social a:hover { transform: none; } }
+@media print { .zf { display: none; } }

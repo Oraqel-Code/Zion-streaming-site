@@ -216,25 +216,24 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
 .zh-panel .zh-form__fine { margin: 16px 0 0; color: var(--mute); }
 .zh-form__fine a { text-decoration: underline; text-underline-offset: 4px; }
 .zh-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-.zh-again { min-height: 48px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+/* Shown in place of the sign-up form once someone has joined. */
+.zh-done { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 20px; }
+.zh-done > :not(.zh-done__tick, h2) { grid-column: 1 / -1; }
+.zh-done__tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(145deg, #f6e2ac, #d4af6a 60%, #b98a3a); color: #1a1206; box-shadow: 0 0 0 7px var(--lift), 0 16px 34px -12px var(--lift); }
+.zh-panel .zh-done__who { margin: 22px 0 0; font-size: 20px; font-weight: 600; color: var(--gold-text); overflow-wrap: anywhere; }
+.zh-panel .zh-done__who + p { margin: 4px 0 22px; }
+.zh-done__go { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* The five main places to follow. The full list is in the footer. */
+.zh-find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-top: 22px; }
+.zh-find > p { font: italic 500 27px/1.2 var(--serif); color: var(--gold-text); }
+.zh-find > .zh-btn { margin-left: auto; }
+@media (max-width: 1099px) { .zh-find > .zh-btn { margin: 8px 0 0; } }
 
 /* ---- footer ---- */
-.zh-foot { border-top: 1px solid var(--line); }
-.zh-foot .zh-wrap { display: grid; grid-template-columns: 1.3fr 1.6fr 1fr; gap: 32px clamp(32px, 5vw, 80px); padding-block: 36px 24px; line-height: 1.45; }
-.zh-foot__follow, .zh-foot__legal { grid-column: 1 / -1; }
-.zh-foot h3 { margin-bottom: 12px; font-size: 28px; line-height: 1.1; }
-.zh-foot__brand p { max-width: 340px; margin-top: 12px; color: var(--soft); }
-.zh-foot__two ul { columns: 2; column-gap: 24px; }
-.zh-foot li a, .zh-foot__brand a:not(.zh-logo) { display: inline-block; min-width: 44px; padding: 9px 0; color: var(--soft); }
-.zh-foot .zh-social a { display: inline-flex; padding: 8px 18px 8px 10px; color: var(--text); }
-.zh-foot a:hover { color: var(--gold-text); }
-.zh-foot .zh-social a:hover { color: #1a1206; }
-.zh-foot__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--mute); }
-.zh-foot__legal a { display: inline-block; padding: 9px 0; }
 
 /* A mouse can hit a shorter line; touch screens keep the 44px targets. */
 @media (hover: hover) and (pointer: fine) {
-  .zh-foot li a, .zh-foot__brand a:not(.zh-logo) { padding: 4px 0; }
 }
 @media (max-width: 1099px) {
   .zh-shows, .zh-partners { gap: 14px; }
@@ -257,9 +256,6 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   .zh-duo .zh-wrap { grid-template-columns: minmax(0, 1fr); }
   .zh-people { display: grid; grid-template-columns: auto auto; justify-content: center; text-align: center; }
   .zh-people li + li { border: 0; }
-  .zh-foot .zh-wrap { grid-template-columns: 1.6fr 1fr; }
-  .zh-foot__brand { grid-column: 1 / -1; }
-  .zh-foot__brand p { max-width: none; }
 }
 @media (max-width: 699px) {
   :root { --round: 22px; }
@@ -288,13 +284,9 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   .zh-about__foot .zh-link { display: block; margin: 0; }
   .zh-partners { grid-template-columns: minmax(0, 1fr); }
   .zh-partner__logo img { height: 160px; }
-  .zh-foot .zh-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
-  .zh-foot__two ul { columns: auto; }
-  .zh-foot ul:not(.zh-social) a, .zh-foot__brand a:not(.zh-logo), .zh-foot__legal a { min-height: 44px; padding-block: 9px; }
   /* Padding on an inline link widens the tap area without moving the words around it. */
   .zh-form__fine a, .zh-gather__more p .zh-link { padding-block: 12px; }
 }
-@media (max-width: 379px) { .zh-foot .zh-wrap { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 599px) {
   .zh-shows { gap: 12px; }
   .zh-show { height: 220px; padding: 14px; }
@@ -311,3 +303,4 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   * { transition: none !important; }
   .zh-show:hover, .zh-show:focus-visible, .zh-show:hover::before, .zh-show:focus-visible::before, .zh-album a:hover, .zh-album a:focus-visible, .zh-album a:hover img, .zh-album a:focus-visible img { transform: none; }
 }
+@media (max-width: 599px) { .zh-done__go .zh-btn { width: 100%; } .zh-find .zh-social { gap: 8px; } }

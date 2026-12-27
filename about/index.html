@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About — Zion Streaming</title>
 <meta property="og:title" content="About — Zion Streaming">
-<meta property="og:description" content="The story behind Zion Media and Zion Streaming — and the people doing the work.">
+<meta property="og:description" content="About Zion Streaming, the home of Zion Media: our mission and the people behind it.">
 <meta name="twitter:title" content="About — Zion Streaming">
-<meta name="twitter:description" content="The story behind Zion Media and Zion Streaming — and the people doing the work.">
+<meta name="twitter:description" content="About Zion Streaming, the home of Zion Media: our mission and the people behind it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.zionstreaming.com/about/">
 <meta property="og:image" content="https://www.zionstreaming.com/images/og-image.png">
@@ -17,219 +17,83 @@
 <link rel="canonical" href="https://www.zionstreaming.com/about/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.zionstreaming.com/images/og-image.png">
-<meta name="description" content="The story behind Zion Media and Zion Streaming — and the people doing the work.">
+<meta name="description" content="About Zion Streaming, the home of Zion Media: our mission and the people behind it.">
+<meta name="theme-color" content="#0b0911">
+<!-- Light or dark, set before anything is drawn: the visitor's own choice, else their device's. -->
+<script>(function(d){var t;try{t=localStorage.getItem('zs-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})(document.documentElement);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Archivo+Black&amp;family=Archivo:wght@600;800&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=0f7118c4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<link rel="stylesheet" href="/home-gather.css?v=8ba56470">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
+<noscript><style>.zh-cast__count,.zh-theme{display:none !important}</style></noscript>
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JJF44BQBQJ');</script>
 </head>
-<body class="zm-gold zm-sub">
+<body class="about-page">
+<a class="zh-skip" href="#main">Skip to the page</a>
 
-<div class="grain" aria-hidden="true"></div>
+<!-- CHANNEL NOTICE. It carries the zm-notice class so /channel-notice.js does not add a second one.
+     The other pages get the same words from /channel-notice.js: change both together. -->
+<div class="zm-notice zh-top" role="region" aria-label="Channel notice">
+  <div class="zh-wrap">
+    <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><path d="M8 16a5.700 5.700 0 0 1 0-8M16 8a5.700 5.700 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></svg><span>Our YouTube channel is offline. Watch us live here.</span></p>
+    <div class="zh-top__go"><a class="zh-top__more" href="/updates/">Channel updates</a> <a class="zh-top__btn" href="/live/">Watch live <span aria-hidden="true">→</span></a></div>
+  </div>
+</div>
 
-
-<!-- MASTHEAD -->
-<header class="masthead">
-  <div class="masthead__inner">
-    <a href="/" class="masthead__logo" aria-label="Zion Streaming home">
-      <picture>
-        <source type="image/webp" srcset="/images/zion-streaming-logo.webp">
-        <img src="/images/zion-streaming-logo.png" width="1068" height="500" alt="Zion Streaming">
-      </picture>
-    </a>
-    <div class="masthead__right">
-      <nav class="nav" id="nav" aria-label="Main">
-        <a href="/live/">Live</a>
-        <a href="https://www.theziongathering.com">Gatherings</a>
-        <a href="/about/" class="active" aria-current="page">About</a>
-        <a href="/updates/">Updates</a>
-        <a href="/contact/">Contact</a>
-      </nav>
-      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
-    </div>
-    <div class="masthead__left">
-      <a href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a>
-    </div>
+<header class="masthead zh-head">
+  <div class="zh-wrap">
+    <a class="zh-logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" alt="Zion Streaming"></a>
+    <nav class="zh-nav" id="nav" aria-label="Main">
+      <a href="/live/">Live</a>
+      <a href="https://www.theziongathering.com">Gatherings</a>
+      <a href="/about/" aria-current="page">About</a>
+      <a href="/updates/">Updates</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <button class="zh-theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.400M5.600 18.400l1.400-1.400M17 7l1.400-1.400"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></span></button>
+    <button class="zh-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 
-<main>
+<!-- ABOUT: kept short on purpose. Add a bio only when that person has confirmed it. -->
+<main id="main" class="ab">
+  <section class="ab__top zh-wrap">
+    <h1>About Zion <em>Streaming</em></h1>
+    <p>The home of Zion Media: podcasts, music and live gatherings.</p>
+  </section>
 
-<!-- PAGE HEADER -->
-<section class="pagehead">
-  <div class="pagehead__inner">
-    <div class="pagehead__crumbs"><a href="/">Zion Streaming</a> · About</div>
-    <div class="pagehead__grid">
-      <h1 class="pagehead__title">About<br><em>the work.</em></h1>
-      <p class="pagehead__lede">
-        Zion Streaming is the publishing home of Zion Media — a pro–Latter-day Saint studio building media for a moment most of the world is sleeping through. Four hosts. A growing remnant. One commission: gather Israel one by one.
-      </p>
+  <!-- OUR MISSION: Shane's statement, word for word. Do not reword without Jordan and Shane. -->
+  <section class="zh-wrap" id="mission">
+    <div class="ab__mission zh-panel">
+      <h2>Our mission</h2>
+      <p class="ab__say">Building Zion One Video at a Time.</p>
+      <p class="ab__first">Zion Media is dedicated to awakening the children of God, gathering the servants of Jesus Christ, uncovering hidden treasures of knowledge, and preparing a people for the establishment of Zion.</p>
+      <details>
+        <summary>Read the full statement</summary>
+        <p>We explore the mysteries of the kingdom, the gathering of Israel, the mission of the Davidic Servant, the Holy Order of God, the Doctrine of Eternal Lives, ancient records, latter-day prophecy, and the restoration of truths that have been lost, misunderstood, or obscured by the traditions of men.</p>
+        <p>Our mission is to move beyond religious complacency and embrace the true path of discipleship—to become doers of the word, exercise faith, minister to others, receive personal revelation, and seek the sanctifying power of the baptism of fire and the Holy Ghost.</p>
+        <p>We believe we are living in a day of acceleration—a time of awakening, preparation, purification, and gathering.</p>
+        <p>We invite all who hunger and thirst after righteousness to search the scriptures, question traditions, seek truth through the Spirit, and develop a personal relationship with Jesus Christ.</p>
+        <p>This is about more than knowing the gospel. It is about becoming what the gospel was designed to make us.</p>
+      </details>
+      <p class="ab__say">Awaken. Gather. Sanctify. Ascend.<br>Babylon falls. Zion rises.</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- OUR MISSION: Shane's statement, word for word. Do not reword without Jordan and Shane. -->
-<section class="b-sec" id="mission">
-  <div class="wrap">
-
-    <div class="manifesto">
-      <div class="manifesto__label">
-        <span class="pt">Our mission</span>
-        Building<br><em>Zion.</em>
-      </div>
-
-      <div class="manifesto__body b-panel">
-        <p><strong>Building Zion One Video at a Time.</strong></p>
-        <p>
-          Zion Media is dedicated to awakening the children of God, gathering the servants of Jesus Christ, uncovering hidden treasures of knowledge, and preparing a people for the establishment of Zion.
-        </p>
-        <p>
-          We explore the mysteries of the kingdom, the gathering of Israel, the mission of the Davidic Servant, the Holy Order of God, the Doctrine of Eternal Lives, ancient records, latter-day prophecy, and the restoration of truths that have been lost, misunderstood, or obscured by the traditions of men.
-        </p>
-        <p>
-          Our mission is to move beyond religious complacency and embrace the true path of discipleship—to become doers of the word, exercise faith, minister to others, receive personal revelation, and seek the sanctifying power of the baptism of fire and the Holy Ghost.
-        </p>
-        <p>
-          We believe we are living in a day of acceleration—a time of awakening, preparation, purification, and gathering.
-        </p>
-        <p>
-          We invite all who hunger and thirst after righteousness to search the scriptures, question traditions, seek truth through the Spirit, and develop a personal relationship with Jesus Christ.
-        </p>
-        <p>
-          This is about more than knowing the gospel. It is about becoming what the gospel was designed to make us.
-        </p>
-        <p><strong>Awaken. Gather. Sanctify. Ascend.</strong></p>
-        <p><strong>Babylon falls. Zion rises.</strong></p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- STUDIO STORY -->
-<section class="b-sec">
-  <div class="wrap">
-
-    <div class="manifesto">
-      <div class="manifesto__label">
-        <span class="pt">§ 01 — Origin</span>
-        How it<br><em>began.</em>
-      </div>
-
-      <div class="manifesto__body b-panel">
-        <p>
-          Zion Media was started by three men who wanted to talk about scripture the way it deserves to be talked about — without the carefully managed safety of a Sunday lesson and without the cynicism of the internet. <strong>Bold, careful, reverent, and unafraid.</strong>
-        </p>
-        <p>
-          What began as a YouTube channel has grown into a studio: three podcast lines, original music, a community gathered in person several times a year, and a coming slate of full-length documentary work.
-        </p>
-        <p>
-          The premise is simple. The restoration of all things is not finished. Scripture has more to say than has been said. There is a remnant being prepared. We make the work for that remnant.
-        </p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- TEAM -->
-<section class="b-sec">
-  <div class="wrap">
-    <div class="b-sec__head">
-      <span class="b-sec__num">§ 02</span>
-      <h2 class="zm-h2">The hosts.</h2>
-      <span class="b-sec__meta">Four voices · one work</span>
-    </div>
-
-    <div class="team">
-
-    <article class="team-member b-panel">
-      <div class="team-member__num">i.</div>
-      <h3 class="team-member__name">Shane Baldwin</h3>
-      <div class="team-member__role">Founder · Host</div>
-      <div class="team-member__bio">
-        <p>Founder of Zion Media and Zion Streaming. Author of <em>The Honest Lie</em>. A serial entrepreneur whose past lives include building and selling a security company to Brink's and operating in real estate and finance — but whose actual calling has been the one his patriarchal blessing named when he was a teenager.</p>
-        <p>Adopted at birth by Dwight Lee Baldwin — an experience that has shaped his understanding of covenant fatherhood ever since. Married to Angie. Lives in Utah.</p>
-      </div>
-    </article>
-
-    <article class="team-member b-panel">
-      <div class="team-member__num">ii.</div>
-      <h3 class="team-member__name">Jordan Bales</h3>
-      <div class="team-member__role">Co-host · Founder, SEER</div>
-      <div class="team-member__bio">
-        <p>Teaches the New Testament study School of the Servants with Shane. Founder of SEER, a scripture research app for the restored gospel.</p>
-      </div>
-    </article>
-
-    <article class="team-member b-panel">
-      <div class="team-member__num">iii.</div>
-      <h3 class="team-member__name">Latter-Day Chad</h3>
-      <div class="team-member__role">Co-host</div>
-      <div class="team-member__bio">
-        <p>Co-host and longtime collaborator. A pro–Latter-day Saint content creator known for unflinching coverage of prophecy, scripture, and the restoration of all things.</p>
-      </div>
-    </article>
-
-    <article class="team-member b-panel">
-      <div class="team-member__num">iv.</div>
-      <h3 class="team-member__name">David Douglas</h3>
-      <div class="team-member__role">Co-host · Founder, Get Ahead Teams</div>
-      <div class="team-member__bio">
-        <p>Co-host and the operational engine behind much of what Zion Media has built. Founder of Get Ahead Teams — a virtual assistant company serving entrepreneurs across the country.</p>
-      </div>
-    </article>
-
-  </div>
-  </div>
-</section>
-
-<!-- TENETS -->
-<section class="b-sec">
-  <div class="wrap">
-
-    <div class="b-sec__head">
-      <span class="b-sec__num">§ 03</span>
-      <h2 class="zm-h2">What we hold.</h2>
-      <span class="b-sec__meta">A short statement</span>
-    </div>
-
-    <div class="manifesto">
-      <div class="manifesto__label">
-        <em>Four<br>tenets.</em>
-      </div>
-
-      <div class="manifesto__body b-panel">
-        <p><strong>1. The Restoration is not finished.</strong> The work of the Restoration of all things is ongoing. Scripture, history, and revelation continue to unfold for those who study them.</p>
-        <p><strong>2. Hard questions are sacred.</strong> Truth survives scrutiny. We do not flinch from difficult passages, contested doctrines, or the gaps that careful study reveals.</p>
-        <p><strong>3. Gathering is a real thing.</strong> The gathering of Israel is not a metaphor and not a marketing strategy. It happens one person, one family, one covenant at a time.</p>
-        <p><strong>4. Light over noise.</strong> We make media that holds up — not content that performs. Every episode, every song, every gathering is built to outlast the algorithm.</p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- FOOTER -->
-<!-- THE WATCHMEN -->
-<section class="watchmen">
-  <div class="container">
-    <p class="watchmen__label">The Watchmen</p>
-    <h2 class="watchmen__title">Zion Media</h2>
-    <div class="watchmen__names">
-      <span>Shane Baldwin</span>
-      <span>Jordan Bales</span>
-      <span>Latter-Day Chad</span>
-      <span>David Douglas</span>
-    </div>
-  </div>
-</section>
-
+  <section class="ab__who zh-wrap">
+    <h2>Who we are</h2>
+    <ul class="zh-people">
+      <li>Shane Baldwin</li>
+      <li>Jordan Bales</li>
+      <li>Latter-Day Chad</li>
+      <li>David Douglas</li>
+    </ul>
+    <p class="ab__go"><a class="zh-btn" href="/live/">Watch live</a> <a class="zh-btn zh-btn--line" href="/contact/">Contact us</a></p>
+  </section>
 </main>
 
 <!-- FOOTER: the same on every page, styled by /foot.css. Change one, change them all. -->
@@ -280,7 +144,7 @@
   </div>
 </footer>
 
-<script src="/site.js?v=645f8a9a" defer></script>
+<script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

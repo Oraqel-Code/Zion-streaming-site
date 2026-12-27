@@ -13,7 +13,7 @@ Static HTML, CSS, and SVG. No frameworks, no build step. Hosted on Vercel, with 
 ```
 /
 ├── index.html                  Home
-├── about/index.html            About / Team
+├── about/index.html            About: one line, the mission, the names (home-gather.css)
 ├── shows/index.html            Podcasts hub
 ├── gatherings/index.html       Upcoming + past gatherings
 ├── resources/index.html        Study manuals + archive

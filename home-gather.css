@@ -304,3 +304,22 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   .zh-show:hover, .zh-show:focus-visible, .zh-show:hover::before, .zh-show:focus-visible::before, .zh-album a:hover, .zh-album a:focus-visible, .zh-album a:hover img, .zh-album a:focus-visible img { transform: none; }
 }
 @media (max-width: 599px) { .zh-done__go .zh-btn { width: 100%; } .zh-find .zh-social { gap: 8px; } }
+
+/* ---- the About page (/about/): the same look, three short parts ---- */
+.ab { padding-bottom: clamp(20px, 3vw, 44px); }
+.ab__top { padding-block: clamp(40px, 5vw, 76px) clamp(28px, 3vw, 44px); text-align: center; }
+.ab__top h1 { font-size: clamp(46px, 5.6vw, 84px); line-height: 1; letter-spacing: -0.015em; }
+.ab__top em { color: var(--gold-text); font-weight: 500; }
+.ab__top p { margin-top: 16px; font-size: clamp(20px, 1.6vw, 23px); color: var(--soft); text-wrap: balance; }
+.ab__mission { max-width: 940px; margin: 0 auto; text-align: center; }
+.ab__mission p.ab__say { margin: 12px 0 0; font: italic 500 clamp(25px, 2vw, 30px)/1.32 var(--serif); color: var(--gold-text); text-wrap: balance; }
+.ab__mission p.ab__first { margin: 18px 0; font: 500 clamp(26px, 2.3vw, 33px)/1.28 var(--serif); color: var(--text); }
+.ab details { margin: 4px 0 20px; }
+.ab summary { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 6px; font-size: 20px; font-weight: 600; cursor: pointer; list-style: none; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 7px; }
+.ab summary::-webkit-details-marker { display: none; }
+.ab summary::after { content: ''; width: 9px; height: 9px; margin-top: -5px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ab details[open] summary::after { margin-top: 5px; transform: rotate(225deg); }
+.ab details p { max-width: 720px; margin: 14px auto 0; font-size: 20px; text-align: left; }
+.ab__who { padding-top: clamp(40px, 4.4vw, 66px); text-align: center; }
+.ab__who .zh-people { margin-top: 14px; border-top: 0; padding-top: 0; }
+.ab__go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }

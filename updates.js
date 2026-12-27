@@ -49,6 +49,7 @@
   var PLACES = [
     { name: 'Our live page', url: '/live/', line: 'Watch live here Sunday, December 27, with live chat.', featured: true },
     { logo: 'rumble.svg', name: 'Rumble', url: RUMBLE, line: 'Live shows. Our video library is moving here.' },
+    { logo: 'youtube.svg', name: 'YouTube', url: 'https://www.youtube.com/@ShaneBaldwin911', line: 'Shane Baldwin\'s channel. Live shows' },
     { logo: 'twitch.svg', name: 'Twitch', url: 'https://www.twitch.tv/zionstreamingtv', line: 'Live shows' },
     { logo: 'kick.svg', name: 'Kick', url: 'https://kick.com/zionstreamingtv', line: 'Live shows' },
     { logo: 'x.svg', name: 'X', url: 'https://x.com/zionstreaming', line: 'Live shows, announcements and clips' },

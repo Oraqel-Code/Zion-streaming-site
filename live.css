@@ -90,6 +90,10 @@
 .bar__hint { display: none; color: var(--soft); }
 .lv[data-stage="live"] .bar__hint { display: block; }
 .bar__end { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar__super { display: none; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 24px; border: 1.5px solid var(--gold); border-radius: 99px; background: var(--card); color: var(--gold-text); font-size: 20px; font-weight: 600; }
+.bar__super:hover { background: var(--card-2); }
+.lv[data-chat="theirs"] .bar__super { display: inline-flex; margin-left: auto; }
+.lv[data-chat="theirs"] .bar__super + .bar__end { margin-left: 0; }
 
 /* ---- the chat ---- */
 .chat { grid-area: chat; margin-top: 20px; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; contain: size; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, var(--card-2), var(--card)); box-shadow: 0 34px 70px -46px rgba(0,0,0,.85); overflow: hidden; }
@@ -186,6 +190,8 @@
   .is-joining .chat { height: auto; min-height: 0; contain: none; }
   .is-joining :is(.chat__scroll, .chat__card) { display: none; }
   .bar__view { display: none !important; }
+  .bar__super { display: inline-flex; }
+  .chat__super { display: none; }
   .lv[data-chat="theirs"] .screen__crop { height: 890px; }
 }
 @media (max-width: 699px) {
@@ -210,6 +216,7 @@
   .opening__clock b { font-size: 38px; }
   .bar { padding: 12px 2px 0; }
   .bar__react { width: 100%; }
+  .bar__super, .lv[data-chat="theirs"] .bar__super { width: 100%; margin-left: 0; }
   .bar__react button { flex: 1; }
   .bar__end { width: 100%; }
   .bar__rumble { flex: 1; }

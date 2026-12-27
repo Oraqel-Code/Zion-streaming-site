@@ -216,28 +216,31 @@
   function showDone(s) {
     card.hidden = true; done.hidden = false;
     document.getElementById('zm-done-who').textContent = 'Signed up as ' + s.email + '.';
-    document.getElementById('zm-done-texts').hidden = !s.texts;
+    var note = document.getElementById('zm-done-texts');
+    if (note) note.hidden = !s.texts;
   }
 
-  var phone = document.getElementById('zm-phone'), texts = document.getElementById('zm-texts');
+  // The home page asks for an email only; /updates/ also has a name, a number and the texts box.
+  var phone = document.getElementById('zm-phone'), texts = document.getElementById('zm-texts'), first = document.getElementById('zm-name');
   // Ticking "text me" with no number, or typing a number, should never surprise anyone.
-  phone.addEventListener('input', function () { if (!phone.value.trim()) texts.checked = false; });
+  if (phone && texts) phone.addEventListener('input', function () { if (!phone.value.trim()) texts.checked = false; });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     msg.hidden = true;
-    var name = document.getElementById('zm-name').value.trim();
+    var name = first ? first.value.trim() : '';
     var email = document.getElementById('zm-email').value.trim();
-    var tel = phone.value.trim();
+    var tel = phone ? phone.value.trim() : '';
+    var wantsTexts = !!(texts && texts.checked);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('Please enter a valid email address.', document.getElementById('zm-email')); return; }
     var digits = tel.replace(/\D/g, '');
     if (tel && (digits.length < 10 || digits.length > 15)) { say('That mobile number does not look complete. Include the area code, or leave it blank.', phone); return; }
-    if (texts.checked && !tel) { say('Add your mobile number to get texts, or untick the box.', phone); return; }
+    if (wantsTexts && !tel) { say('Add your mobile number to get texts, or untick the box.', phone); return; }
 
     btn.disabled = true; btn.textContent = 'Adding you\u2026';
     var from = new URLSearchParams(location.search).get('from') || 'zionstreaming';
     rpc('media_updates_join', {
-      p_name: name, p_email: email, p_phone: tel || null, p_texts: !!texts.checked, p_source: from,
+      p_name: name, p_email: email, p_phone: tel || null, p_texts: wantsTexts, p_source: from,
       p_guard: { website: document.getElementById('zm-website').value, ms: Date.now() - shown }
     }).then(function (r) {
       btn.disabled = false; btn.textContent = LABEL;
@@ -245,7 +248,7 @@
         say((r.data && r.data.error) || 'The sign-up is not open yet. Please try again in a little while, or write to Info@zionstreaming.com and we will add you by hand.');
         return;
       }
-      var s = { email: email.toLowerCase(), texts: !!(texts.checked && tel) };
+      var s = { email: email.toLowerCase(), texts: !!(wantsTexts && tel) };
       try { localStorage.setItem(SAVED, JSON.stringify(s)); } catch (err) {}
       showDone(s);
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

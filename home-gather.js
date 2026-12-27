@@ -10,7 +10,7 @@
   function paint(theme) {
     root.setAttribute('data-theme', theme);
     if (btn) btn.setAttribute('aria-checked', String(theme === 'dark'));
-    if (tint) tint.setAttribute('content', theme === 'dark' ? '#0a0b0d' : '#f8f7f4');
+    if (tint) tint.setAttribute('content', theme === 'dark' ? '#0b0911' : '#fbf7ef');
   }
   paint(root.getAttribute('data-theme') || 'dark');
   if (btn) btn.addEventListener('click', function () {

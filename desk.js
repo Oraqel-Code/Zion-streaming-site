@@ -117,7 +117,7 @@
     [].forEach.call(q('show').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === set.show)); });
     q('open').setAttribute('aria-checked', String(set.open));
     q('backup').setAttribute('aria-checked', String(set.backup));
-    id('dk-slow').value = String([0, 3, 10, 30, 60].filter(function (n) { return n >= set.slow; })[0] || 60);
+    id('dk-slow').value = String([0, 3, 10, 30].filter(function (n) { return n >= set.slow; }).concat(60)[0]);
     q('card-off').hidden = !set.card;
     // A box someone is typing in is left alone.
     fill('dk-topic', set.topic); fill('dk-words', set.words.join(', '));

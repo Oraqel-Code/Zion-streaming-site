@@ -59,7 +59,7 @@
   var loadedAt = Date.now();
   var stage = '';
   var start = window.ZM_START || 0;
-  var LINES = ['Be still. Move with purpose.', 'The chat is open. Tell us where you are watching from.', 'Have a question for tonight? Write it in the chat.'];
+  var LINES = ['Be still. Move with purpose.', 'The chat is open. Tell us where you are watching from.', 'Have a question for the show? Write it in the chat.'];
 
   function decide(now) {
     var custom = document.documentElement.getAttribute('data-broadcast') === 'custom'; // the team posted another date
@@ -142,8 +142,8 @@
     try {
       var mountain = there.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Denver' });
       here = there.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-      var day = there.toLocaleDateString('en-US', { weekday: 'long' });
-      put('local', here === mountain ? 'Sunday, 7:00 PM Mountain'.replace(/^\w+/, day).replace(/7:00 PM/, mountain) : day + ', ' + here + ' where you are');
+      var day = there.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      put('local', day + ', ' + here + (here === mountain ? ' Mountain' : ' where you are'));
     } catch (e) { /* the date above still says it */ }
   }
   where();

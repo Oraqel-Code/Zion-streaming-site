@@ -24,10 +24,12 @@
     frame.focus({ preventScroll: true });
   }
   function plain(e) { return !(e.ctrlKey || e.metaKey || e.shiftKey || e.button); }
+  // A Rumble id (v7...) means our own copy is not up yet, so the link opens the show on Rumble.
+  function ours(a) { return !/^v7[a-z0-9]{4,6}$/.test(a.getAttribute('data-play')); }
 
-  play.addEventListener('click', function (e) { if (plain(e)) { e.preventDefault(); show(list.querySelector('a')); } });
+  play.addEventListener('click', function (e) { var a = list.querySelector('a'); if (plain(e) && ours(a)) { e.preventDefault(); show(a); } });
   list.addEventListener('click', function (e) {
     var a = e.target.closest('a');
-    if (a && plain(e)) { e.preventDefault(); show(a); }
+    if (a && plain(e) && ours(a)) { e.preventDefault(); show(a); }
   });
 })();

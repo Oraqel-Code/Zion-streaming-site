@@ -508,7 +508,8 @@
     var mine = cap = { audio: new AudioContext(), stream: null, ws: null, id: '', ready: false, fails: 0, quietSince: Date.now(), silent: false, dropped: false, timer: 0 };
     q('cc-line').textContent = 'Waiting for the first words.';
     level(0); drawCaps();
-    navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
+    // The browser's voice filters are off: they turned the show's sound down to a tenth.
+    navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
       if (cap !== mine) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
       mine.stream = stream;
       var sound = stream.getAudioTracks()[0];

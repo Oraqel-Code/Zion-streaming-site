@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=a4bd37ae">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/live.css?v=231e0bb8">
+<link rel="stylesheet" href="/live.css?v=b1c10346">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -185,16 +185,19 @@
   </div>
 </section>
 
-<!-- PAST LIVE SHOWS: a free playlist. The videos play from our Rumble channel, inside this page (/past.js).
-     After each show: copy one <li>, put it first with aria-current, and give it the show's Rumble page, player id,
-     picture and words. Then put the same id and words in the big screen. -->
+<!-- PAST LIVE SHOWS: a free playlist. The videos play here, without ads, from watch.zionstreaming.com (/past.js).
+     After each show: copy one <li>, put it first, and give it the show's video id there, its Rumble page (the backup when
+     scripts are off), picture and words. Then put the same picture, words and link in the big screen. -->
 <section class="zh-sec past" id="past" aria-labelledby="past-title">
   <div class="zh-wrap">
     <div class="zh-sec__head"><h2 id="past-title">Past live shows</h2><p>Free to watch</p></div>
     <div class="past__box">
       <div class="past__main">
         <div class="past__screen" data-past="screen">
-          <iframe src="https://rumble.com/embed/v7igihg/" title="Urgent Warning: Death Is Coming in 2027" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+          <a class="past__play" data-past="play" href="https://rumble.com/v7kmvey-urgent-warning-death-is-coming-in-2027-shane-baldwin-live.html" target="_blank" rel="noopener" aria-label="Play Urgent Warning: Death Is Coming in 2027">
+            <img src="/images/past/death-is-coming-2027.webp" width="1280" height="720" loading="lazy" alt="">
+            <span class="past__disc"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 17.5v29a2 2 0 0 0 3 1.7l24-14.5a2 2 0 0 0 0-3.4L27 15.800a2 2 0 0 0-3 1.700z"/></svg></span>
+          </a>
         </div>
         <h3 data-past="name">Urgent Warning: Death Is Coming in 2027</h3>
         <p data-past="when">December 27, 2 hr 7 min</p>
@@ -331,7 +334,7 @@
 <script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/updates.js?v=cf1624bb" defer></script>
 <script src="/live.js?v=8cdf45b2" defer></script>
-<script src="/past.js?v=58e963b6" defer></script>
+<script src="/past.js?v=917e4e8e" defer></script>
 <script src="/crew.js?v=b494bbce" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

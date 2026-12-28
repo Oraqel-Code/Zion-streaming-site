@@ -85,6 +85,11 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
 .zh-cast__go { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .zh-cast__go a { padding: 9px 0; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
 .zh-cast__go a:hover { color: var(--gold-text); }
+.zh-cast--tonight { background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 20%, transparent), color-mix(in srgb, var(--gold) 6%, transparent)); }
+.zh-cast--tonight[hidden] { display: none; }
+.zh-cast.zh-cast--tonight .zh-wrap { padding-block: 10px 12px; }
+@media (max-width: 699px) { .zh-cast--tonight strong { display: block; } }
+.zh-cast--tonight .zh-cast__go .zh-btn { padding: 0 26px; text-decoration: none; }
 
 /* ---- picture panels: always dark, in both themes, so the words on them stay readable ---- */
 .zh-hero, .zh-gather, .zh-music { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--round); background: #100d18; color: #f7f2e8; box-shadow: 0 34px 70px -44px rgba(0,0,0,.8); }

@@ -271,7 +271,7 @@
   /* Everything here is in Mountain Time, wherever the helper is. The chat service checks the date and turns it into a moment. */
   var day = id('dk-next-date'), time = id('dk-next-time'), name = id('dk-next-title');
   var typing = false, over = false, last = '';
-  function clock(at) { return new Date(at).toLocaleString('sv-SE', { timeZone: 'America/Denver', dateStyle: 'short', timeStyle: 'short' }); } // 2027-01-03 19:00
+  function mountain(at) { return new Date(at).toLocaleString('sv-SE', { timeZone: 'America/Denver', dateStyle: 'short', timeStyle: 'short' }); } // 2027-01-03 19:00
   function plain(stamp) {
     var at = new Date(stamp.replace(' ', 'T') + ':00Z');
     if (isNaN(at)) return '';
@@ -281,7 +281,7 @@
   function weekLater(date) { return new Date(Date.parse(date + 'T00:00:00Z') + 7 * 86400000).toISOString().slice(0, 10); }
 
   function nextShow() {
-    var now = clock(Date.now()), at = set.startAt ? clock(set.startAt) : '', ahead = at > now;
+    var now = mountain(Date.now()), at = set.startAt ? mountain(set.startAt) : '', ahead = at > now;
     var box = q('next-now').firstElementChild, key = at + ahead + set.topic;
     if (key !== last) {
       last = key; box.textContent = at ? 'Saved now' : 'Nothing is saved here yet. The pages use the date built into the site.';
@@ -299,7 +299,7 @@
   }
   function preview() {
     var words = day.value && time.value ? plain(day.value + ' ' + time.value.slice(0, 5)) : '';
-    var same = set.startAt && clock(set.startAt) === day.value + ' ' + time.value.slice(0, 5);
+    var same = set.startAt && mountain(set.startAt) === day.value + ' ' + time.value.slice(0, 5);
     q('next-will').textContent = 'The pages will say: ' + words;
     q('next-will').hidden = !words || !!same;
   }
@@ -312,7 +312,7 @@
   q('next-form').addEventListener('input', function () { typing = true; answer(''); preview(); });
   q('next-wait').addEventListener('click', function () { answer(''); });
   form('next-form', function () { send({ t: 'next', date: day.value, time: time.value, title: name.value, over: over }); });
-  function savedShow(at) { typing = false; answer(''); nextShow(); toast('Saved. The pages now say ' + plain(clock(at)) + '.'); }
+  function savedShow(at) { typing = false; answer(''); nextShow(); toast('Saved. The pages now say ' + plain(mountain(at)) + '.'); }
 
   // ------------------------------------------------------------- people
   function people(box, items, note, label, again, fn) {

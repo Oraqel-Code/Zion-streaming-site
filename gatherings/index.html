@@ -18,139 +18,126 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.zionstreaming.com/images/og-image.png">
 <meta name="description" content="Real gatherings for the remnant. Upcoming and archived events from Zion Media.">
+<meta name="theme-color" content="#0b0911">
+<script>(function(d){var t;try{t=localStorage.getItem('zs-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})(document.documentElement);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Archivo+Black&amp;family=Archivo:wght@600;800&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=0f7118c4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<link rel="stylesheet" href="/home-gather.css?v=1ff4b74b">
+<link rel="stylesheet" href="/styles.css?v=a1144866">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
+<noscript><style>.zh-cast__count,.zh-theme{display:none !important}</style></noscript>
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JJF44BQBQJ');</script>
 </head>
-<body class="zm-gold zm-sub">
+<body class="inner-page">
+<a class="zh-skip" href="#main">Skip to the page</a>
 
-<div class="grain" aria-hidden="true"></div>
+<!-- CHANNEL NOTICE: the home page's words. /channel-notice.js has them too, so change them together. -->
+<div class="zm-notice zh-top" role="region" aria-label="Channel notice">
+  <div class="zh-wrap">
+    <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><path d="M8 16a5.700 5.700 0 0 1 0-8M16 8a5.700 5.700 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></svg><span>Our YouTube channel is offline. Watch us live here.</span></p>
+    <div class="zh-top__go"><a class="zh-top__more" href="/updates/">Channel updates</a> <a class="zh-top__btn" href="/live/">Watch live <span aria-hidden="true">→</span></a></div>
+  </div>
+</div>
 
-
-<header class="masthead">
-  <div class="masthead__inner">
-    <a href="/" class="masthead__logo" aria-label="Zion Streaming home">
-      <picture>
-        <source type="image/webp" srcset="/images/zion-streaming-logo.webp">
-        <img src="/images/zion-streaming-logo.png" width="1068" height="500" alt="Zion Streaming">
-      </picture>
-    </a>
-    <div class="masthead__right">
-      <nav class="nav" id="nav" aria-label="Main">
-        <a href="/live/">Live</a>
-        <a href="https://www.theziongathering.com" class="active">Gatherings</a>
-        <a href="/about/">About</a>
-        <a href="/updates/">Updates</a>
-        <a href="/contact/">Contact</a>
-      </nav>
-      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
-    </div>
-    <div class="masthead__left">
-      <a href="mailto:Info@zionstreaming.com">Info@zionstreaming.com</a>
-    </div>
+<header class="masthead zh-head">
+  <div class="zh-wrap">
+    <a class="zh-logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" alt="Zion Streaming"></a>
+    <nav class="zh-nav" id="nav" aria-label="Main">
+      <a href="/live/">Live</a>
+      <a href="https://www.theziongathering.com">Gatherings</a>
+      <a href="/about/">About</a>
+      <a href="/updates/">Updates</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <button class="zh-theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.400M5.600 18.400l1.400-1.400M17 7l1.400-1.400"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg></span></button>
+    <button class="zh-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 
-<main>
+<main id="main">
 
-<section class="pagehead">
-  <div class="pagehead__inner">
-    <div class="pagehead__crumbs"><a href="/">Zion Streaming</a> · Gatherings</div>
-    <div class="pagehead__grid">
-      <h1 class="pagehead__title"><em>The</em><br>Gathering.</h1>
-      <p class="pagehead__lede">
-        Several times a year we gather in person — for teaching, music, fire, and community. Not a conference. Not a retreat. A real gathering of the remnant.
-        <br><br>
-        Full bookings, pricing, and the gathering archive live at our sister site, <a href="https://www.theziongathering.com"><strong>theziongathering.com</strong></a>.
-      </p>
+<section class="zh-wrap">
+  <div class="zh-gather pagehead">
+    <img class="pagehead__art" src="/images/mission-hero-wide.webp" srcset="/images/mission-hero-wide-960.webp 960w, /images/mission-hero-wide.webp 1672w" sizes="(max-width: 1360px) 100vw, 1360px" width="1672" height="941" fetchpriority="high" alt="">
+    <div class="zh-gather__copy">
+      <p class="pagehead__crumbs"><a href="/">Zion Streaming</a> · Gatherings</p>
+      <h1><em>The</em><br>Gathering.</h1>
+      <p class="pagehead__lede">Several times a year we gather in person — for teaching, music, fire, and community. Not a conference. Not a retreat. A real gathering of the remnant. <br><br> Full bookings, pricing, and the gathering archive live at our sister site, <a href="https://www.theziongathering.com"><strong>theziongathering.com</strong></a>.</p>
     </div>
   </div>
 </section>
 
 <!-- UPCOMING (Sons of Levi) -->
-<section class="b-sec">
-  <div class="wrap">
-  <div class="b-panel b-panel--cta b-gather">
-    <div>
-      <div class="hm-eyebrow">§ 01 — Next up</div>
-      <h2 class="b-gather__title" data-ng="title">Sons of Levi.<br><em>Jan 14–17.</em></h2>
+<section class="zh-sec">
+  <div class="zh-wrap">
+    <div class="zh-sec__head"><h2>Next up</h2></div>
+    <div class="zh-gather">
+      <img class="zh-gather__art" data-ng="art" src="https://www.theziongathering.com/images/sons-of-levi-bear-lake.webp" width="1440" height="960" loading="lazy" decoding="async" alt="">
+      <div class="zh-gather__copy">
+        <h3 data-ng="title">Sons of Levi.<br><em>Jan 14–17.</em></h3>
+        <a class="zh-btn" data-ng="link" href="https://www.theziongathering.com/g/sons-of-levi-january-2027">Reserve your place</a>
+      </div>
     </div>
-    <div class="b-gather__side">
-      <p class="b-gather__copy" data-ng="copy">
-        A retreat for men seeking refining, sanctification, and priesthood power: four winter days at The Monster Mansion on Bear Lake. Come on your own, or with family or friends.
-      </p>
-      <dl class="gathering__rows" data-ng="rows">
+    <div class="zh-gather__more">
+      <div>
+        <p data-ng="copy">A retreat for men seeking refining, sanctification, and priesthood power: four winter days at The Monster Mansion on Bear Lake. Come on your own, or with family or friends.</p>
+      </div>
+      <dl data-ng="rows">
         <div class="gathering__row"><dt>When</dt><dd>Thursday Jan 14 — Sunday Jan 17, 2027</dd></div>
         <div class="gathering__row"><dt>Where</dt><dd>The Monster Mansion, Bear Lake, Idaho</dd></div>
         <div class="gathering__row"><dt>Price</dt><dd>$599 per person</dd></div>
         <div class="gathering__row"><dt>Capacity</dt><dd>Limited — reservation required</dd></div>
       </dl>
-      <a href="https://www.theziongathering.com/g/sons-of-levi-january-2027" class="btn" data-ng="link">Reserve your place <span class="arrow"></span></a>
     </div>
-  </div>
   </div>
 </section>
 
 <!-- WHAT TO EXPECT -->
-<section class="b-sec">
-  <div class="wrap">
+<section class="zh-sec">
+  <div class="zh-wrap">
 
-    <div class="b-sec__head">
-      <span class="b-sec__num">§ 02</span>
-      <h2 class="zm-h2">What a gathering is.</h2>
-      <span class="b-sec__meta">And what it isn't</span>
-    </div>
+    <div class="zh-sec__head"><h2>What a gathering is.</h2><p>And what it isn't</p></div>
 
-    <div class="manifesto">
-      <div class="manifesto__label">
-        <em>Four<br>rhythms.</em>
-      </div>
-
-      <div class="manifesto__body b-panel">
-        <p><strong>Teaching.</strong> Several long-form teaching sessions across the weekend — the kind of depth that does not fit inside an episode. Bring a notebook.</p>
-        <p><strong>Music.</strong> Live worship and original music in the evenings. Often spontaneous. Always the highlight.</p>
-        <p><strong>Fire.</strong> Real fires in the evening. Real conversation. Real testimony. The thing nobody can program on a stage.</p>
-        <p><strong>Community.</strong> Meals together. Walks together. Hard questions asked in person. People leave with friends they did not have when they arrived.</p>
-      </div>
-    </div>
+    <p class="zh-about__line four__label">Four rhythms.</p>
+    <ul class="four">
+      <li class="zh-panel"><h3>Teaching.</h3><p>Several long-form teaching sessions across the weekend — the kind of depth that does not fit inside an episode. Bring a notebook.</p></li>
+      <li class="zh-panel"><h3>Music.</h3><p>Live worship and original music in the evenings. Often spontaneous. Always the highlight.</p></li>
+      <li class="zh-panel"><h3>Fire.</h3><p>Real fires in the evening. Real conversation. Real testimony. The thing nobody can program on a stage.</p></li>
+      <li class="zh-panel"><h3>Community.</h3><p>Meals together. Walks together. Hard questions asked in person. People leave with friends they did not have when they arrived.</p></li>
+    </ul>
 
   </div>
 </section>
 
 <!-- LINK TO MAIN SITE -->
-<section class="b-sec">
-  <div class="wrap narrow center">
-    <div class="eyebrow no-rule">§ 03 — Full archive</div>
-    <h2 class="display-md">Every gathering — past, present, and upcoming — lives at <em>The Zion Gathering</em>.</h2>
-    <p class="lede">
-      That's the full booking site. Photos from past gatherings. Pricing. Cabin details. Travel notes. Everything you need to actually show up.
-    </p>
-    <div class="btn-row">
-      <a href="https://www.theziongathering.com" class="btn">
-        Visit The Zion Gathering <span class="arrow"></span>
-      </a>
+<section class="zh-sec">
+  <div class="zh-wrap">
+    <div class="zh-panel cta">
+      <p class="zh-about__line">Full archive</p>
+      <h2>Every gathering — past, present, and upcoming — lives at <em>The Zion Gathering</em>.</h2>
+      <p>That's the full booking site. Photos from past gatherings. Pricing. Cabin details. Travel notes. Everything you need to actually show up.</p>
+      <a href="https://www.theziongathering.com" class="zh-btn">Visit The Zion Gathering</a>
     </div>
   </div>
 </section>
 
-<!-- FOOTER -->
-<!-- THE WATCHMEN -->
-<section class="watchmen">
-  <div class="container">
-    <p class="watchmen__label">The Watchmen</p>
-    <h2 class="watchmen__title">Zion Media</h2>
-    <div class="watchmen__names">
-      <span>Shane Baldwin</span>
-      <span>Jordan Bales</span>
-      <span>Latter-Day Chad</span>
-      <span>David Douglas</span>
+<!-- THE WATCHMEN: the names, as on the home page -->
+<section class="zh-sec zp-end">
+  <div class="zh-wrap">
+    <div class="zh-about__lead">
+      <h2>Zion Media</h2>
+      <p class="zh-about__line">The Watchmen</p>
     </div>
+    <ul class="zh-people">
+      <li>Shane Baldwin</li>
+      <li>Jordan Bales</li>
+      <li>Latter-Day Chad</li>
+      <li>David Douglas</li>
+    </ul>
   </div>
 </section>
 
@@ -204,7 +191,7 @@
   </div>
 </footer>
 
-<script src="/site.js?v=645f8a9a" defer></script>
+<script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/next-gathering.js?v=aeb632fd" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

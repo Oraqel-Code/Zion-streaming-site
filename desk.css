@@ -133,7 +133,11 @@ details[open] > .fold svg { transform: rotate(180deg); }
 .people li > span:not(.face) { flex: 1; min-width: 0; font-weight: 600; }
 .people small { display: block; font-size: 17px; font-weight: 400; color: var(--soft); overflow-wrap: anywhere; }
 .wait strong { font: 600 28px/1 var(--serif); font-variant-numeric: lining-nums; color: var(--gold-text); }
+.wait__when { margin: 6px 0 2px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wait__stop[hidden] { display: none; }
 .paid { position: fixed; top: 14px; left: 50%; z-index: 25; min-height: 54px; width: max-content; max-width: calc(100vw - 20px); padding: 10px 24px; border-radius: 99px; background: #c4281a; color: #fff; font-size: 20px; font-weight: 700; box-shadow: 0 14px 34px -10px rgba(0,0,0,.7); transform: translateX(-50%); }
+/* Beside the box it opens, so that it never lies over the sound button or the chat. */
+@media (min-width: 1000px) { .paid { top: auto; bottom: 22px; left: 77%; } }
 .desk-page .paid-box { border: 2px solid var(--gold); scroll-margin-top: 14px; }
 .paid-box.is-new { animation: paid 1s ease-in-out 8; }
 @keyframes paid { 50% { background-color: color-mix(in srgb, var(--gold) 30%, var(--card)); background-image: none; box-shadow: 0 0 0 10px rgba(217,181,106,.75); } }

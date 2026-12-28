@@ -168,28 +168,51 @@
     clearTimeout(flashTimer); flashTimer = setTimeout(function () { box.classList.remove('is-new'); }, 8000);
   }
   // The floating button is only for when the box itself is out of sight.
-  if (window.IntersectionObserver) new IntersectionObserver(function (es) { inView = es[es.length - 1].intersectionRatio >= .3; tally(); }, { threshold: [0, .3] }).observe(q('wait-box'));
+  // By height, not by share: several waiting at once make the box taller than the screen.
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { var e = es[es.length - 1]; inView = e.intersectionRatio >= .3 || e.intersectionRect.height >= 200; tally(); }, { threshold: [0, .05, .1, .15, .2, .25, .3, .4, .5, .75, 1] }).observe(q('wait-box'));
   q('paid').addEventListener('click', function () { q('wait-box').scrollIntoView({ block: 'start' }); });
 
   // ------------------------------------------------------------- Super Chats waiting
+  /* The chat service shows each one by itself when its time is up. This only counts along. */
+  var ends = {};
+  function clock(m) {
+    var li = id('w' + m.id), counts = typeof m.left === 'number';
+    if (counts) ends[m.id] = Date.now() + m.left; else delete ends[m.id];
+    li.querySelector('.zh-btn').textContent = counts ? 'Show it now' : 'Show it';
+    li.querySelector('.wait__stop').hidden = !counts;
+    tick();
+  }
+  function tick() {
+    [].forEach.call(q('wait').children, function (li) {
+      var end = ends[li.id.slice(1)], s = Math.ceil((end - Date.now()) / 1000), at = li.querySelector('.wait__when');
+      var words = !end ? 'Waiting for you. It will not show by itself.' : s > 0 ? 'Shows in ' + s + (s === 1 ? ' second' : ' seconds') : 'Showing now';
+      if (at.textContent !== words) at.textContent = words;
+    });
+  }
+  setInterval(tick, 250);
   function waiting(m) {
-    if (id('w' + m.id)) return;
+    if (id('w' + m.id)) { clock(m); return; }
     var li = make('li'); li.id = 'w' + m.id;
     li.appendChild(make('strong', '', dollars(m.amount)));
+    li.appendChild(make('p', 'wait__when'));
+    function hold() { send({ t: 'hold', id: m.id }); }
     function field(label, value, max) {
       var l = make('label', '', label), i = make('input'); i.type = 'text'; i.maxLength = max; i.value = value;
-      l.htmlFor = i.id = 'w' + m.id + label.replace(/\W/g, ''); li.appendChild(l); li.appendChild(i); return i;
+      l.htmlFor = i.id = 'w' + m.id + label.replace(/\W/g, ''); li.appendChild(l); li.appendChild(i);
+      i.addEventListener('input', function () { if (ends[m.id]) { delete ends[m.id]; hold(); } }); // it must not go up half corrected
+      return i;
     }
     var name = field('Name to show', m.name, 40), text = field('Message to show', m.text, 300);
     var acts = make('div', 'acts');
     var yes = act('Show it', function () { send({ t: 'approve', id: m.id, name: name.value, text: text.value }); }); yes.className = 'zh-btn';
     var no = act('Do not show it', function () { send({ t: 'dismiss', id: m.id }); }); no.className = 'zh-btn zh-btn--line';
-    acts.appendChild(yes); acts.appendChild(no); li.appendChild(acts);
-    q('wait').appendChild(li); tally();
+    var wait = act('Stop the countdown', hold); wait.className = 'zh-btn zh-btn--line wait__stop';
+    acts.appendChild(yes); acts.appendChild(wait); acts.appendChild(no); li.appendChild(acts);
+    q('wait').appendChild(li); clock(m); tally();
     if (seen && !seen[m.id]) arrived(m);
     if (seen) seen[m.id] = 1;
   }
-  function settled(mid) { var el = id('w' + mid); if (el) el.parentNode.removeChild(el); tally(); }
+  function settled(mid) { var el = id('w' + mid); if (el) el.parentNode.removeChild(el); delete ends[mid]; tally(); }
 
   // ------------------------------------------------------------- settings
   function paint(next) {

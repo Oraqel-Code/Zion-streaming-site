@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=8ba56470">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/live.css?v=0f8d05b5">
+<link rel="stylesheet" href="/live.css?v=a1ba0a99">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -71,6 +71,7 @@
 <main id="main">
 <section class="lv" id="room" data-room="wss://chat.zionstreaming.com" data-view="side" data-chat="own" data-stage="soon">
   <div class="lv__sky" aria-hidden="true"></div>
+  <div class="taps" data-live="taps" aria-hidden="true"></div>
   <div class="lv__wrap">
 
     <div class="lv__grid">
@@ -115,7 +116,6 @@
               </div>
             </div>
 
-            <div class="taps" data-live="taps" aria-hidden="true"></div>
           </div>
         </div>
 
@@ -144,6 +144,7 @@
           <p class="chat__watching" data-live="watching" hidden></p>
         </div>
         <div class="chat__card" data-live="card" hidden></div>
+        <ul class="chat__paid" data-live="paid" aria-label="Super Chats on their way" hidden></ul>
         <div class="chat__scroll">
           <ol class="chat__list" data-live="list" role="log" aria-label="Messages" tabindex="0"></ol>
           <button type="button" class="chat__more" data-live="more" hidden>New messages</button>
@@ -172,7 +173,8 @@
           </form>
 
           <div class="chat__under">
-            <p class="chat__me" data-live="me" hidden><span></span> <button type="button" data-live="leave">Not you?</button></p>
+            <p class="chat__me" data-live="me" hidden><span></span> <button type="button" data-live="leave">Not you?</button> <a data-live="desk" href="/live/desk/" hidden>Team page</a></p>
+            <button type="button" class="chat__tools" data-live="tools" hidden>Hide tools</button>
             <!-- SUPER CHAT: a Stripe payment page for Zion Streaming LLC. It is linked here and in the support box below. -->
             <a class="chat__super" href="https://buy.stripe.com/7sYeVcfRt30t1ko16B5os00" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#i-heart"/></svg>Super Chat</a>
           </div>
@@ -287,7 +289,8 @@
 
 <script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/updates.js?v=48231188" defer></script>
-<script src="/live.js?v=c0a83b59" defer></script>
+<script src="/live.js?v=910367a5" defer></script>
+<script src="/crew.js?v=b494bbce" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

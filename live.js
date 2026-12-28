@@ -195,7 +195,7 @@
     var li = make('li', 'msg msg--undo'), b = make('button', '', 'Undo');
     li.id = 'm' + (undone = d.id);
     li.appendChild(make('span', '', d.do === 'block' ? d.name + ' is blocked.' : 'Message removed.'));
-    b.type = 'button'; b.addEventListener('click', function () { send({ t: 'mod', do: 'undo', id: d.id }); });
+    b.type = 'button'; b.addEventListener('click', d.undo || function () { send({ t: 'mod', do: 'undo', id: d.id }); });
     li.appendChild(b);
     place(li, d.id); list.classList.remove('is-empty');
     if (stick) toEnd();
@@ -224,20 +224,16 @@
   function row(m) {
     var li = make('li', 'msg msg--' + m.kind);
     li.id = 'm' + m.id;
-    if (m.kind === 'super') {
-      var top = make('p', 'msg__gift'); top.appendChild(face(m)); top.appendChild(make('b', '', m.name)); top.appendChild(make('span', 'msg__sum', dollars(m.amount || 0)));
-      li.appendChild(top);
-      li.appendChild(make('p', 'msg__text', m.text || 'Thank you for your support.'));
-      return li;
-    }
     var p = make('p', 'msg__text');
     li.appendChild(face(m));
     p.appendChild(make('b', 'msg__name', m.name));
+    if (m.kind === 'super') p.appendChild(make('span', 'msg__sum', dollars(m.amount || 0)));
     if (m.kind === 'team') p.appendChild(make('span', 'lv-hide', ' (team)'));
     p.appendChild(document.createTextNode(' '));
     words(p, m.text, m.kind === 'team');
     li.appendChild(p);
-    if (m.kind === 'chat') { dots(li, m); if (m.mod) badge(li, true); }
+    dots(li, m);
+    if (m.mod) badge(li, true);
     return li;
   }
 
@@ -248,7 +244,7 @@
     if (!on && was) was.parentNode.removeChild(was);
     li.classList.toggle('is-moderator', !!on);
   }
-  /* Only moderators see these. The chat service checks every press, so showing them would give nobody anything. */
+  /* Moderators see these on viewers' messages, and the team on every message. The chat service checks every press, so showing them would give nobody anything. */
   function dots(li, m) {
     var b = make('button', 'msg__dots', '\u22ef'), acts = null, sure = 0;
     b.type = 'button'; b.setAttribute('aria-label', 'Moderate this message from ' + m.name); b.setAttribute('aria-expanded', 'false');
@@ -256,6 +252,7 @@
     b.addEventListener('click', function () {
       if (acts) { shut(); return; }
       acts = make('div', 'msg__acts');
+      if (crew) { crew.menu(acts, m); reveal(); return; }
       var off = make('button', '', 'Remove'), block = make('button', '', 'Block');
       off.type = block.type = 'button';
       off.addEventListener('click', function () { send({ t: 'mod', do: 'remove', id: m.id }); });
@@ -264,10 +261,9 @@
         block.className = 'is-sure'; block.textContent = 'Block ' + m.name + '?';
         sure = setTimeout(function () { block.className = ''; block.textContent = 'Block'; }, 4000);
       });
-      acts.appendChild(off); acts.appendChild(block); li.appendChild(acts);
-      b.setAttribute('aria-expanded', 'true');
-      acts.scrollIntoView({ block: 'nearest' });
+      acts.appendChild(off); acts.appendChild(block); reveal();
     });
+    function reveal() { li.appendChild(acts); b.setAttribute('aria-expanded', 'true'); acts.scrollIntoView({ block: 'nearest' }); }
     li.appendChild(b);
   }
 
@@ -290,8 +286,8 @@
     list.classList.remove('is-empty');
     if (follow) toEnd(); else more.hidden = false;
   }
-  function drop(ids) {
-    ids.forEach(function (id) { var el = document.getElementById('m' + id); if (el) list.removeChild(el); });
+  function drop(ids, undoStays) {
+    ids.forEach(function (id) { var el = document.getElementById('m' + id); if (el && !(undoStays && el.classList.contains('msg--undo'))) list.removeChild(el); });
     if (!list.children.length) list.classList.add('is-empty');
   }
 
@@ -314,20 +310,23 @@
   // ------------------------------------------------------------- the chat: writing
   var join = q('join'), say = q('say'), open = q('open'), me = q('me'), myFace = q('face'), text = document.getElementById('lv-text');
   var who = read(SAVED), named = false, joinShown = 0, joining = false, isMod = false;
+  var crew = null; // the team's tools, from crew.js, in a browser that holds a team link
 
   function canWrite() { return online && set.open && !set.backup; }
   function forms() {
-    var ok = canWrite();
-    say.hidden = !(named && ok);
-    if (named || !ok) join.hidden = true;
-    open.hidden = named || !join.hidden;
+    var team = !!crew && !named, ok = team ? online && !set.backup : canWrite();
+    say.hidden = !((named || team) && ok);
+    if (named || team || !ok) join.hidden = true;
+    open.hidden = named || team || !join.hidden;
     room.classList.toggle('is-joining', !join.hidden);
     open.disabled = !ok;
     open.textContent = !online ? 'Connecting to the chat' : !set.open ? 'The chat is closed right now' : 'Join the chat';
-    me.hidden = !named;
-    room.classList.toggle('is-mod', named && isMod);
-    if (named && myFace && myFace.getAttribute('data-name') !== who.name) { myFace.textContent = ''; myFace.appendChild(face({ name: who.name })); myFace.setAttribute('data-name', who.name); }
-    if (named) me.querySelector('span').textContent = 'You are ' + who.name + (isMod ? ', a moderator.' : '.');
+    me.hidden = !named && !team; q('leave').hidden = team; q('desk').hidden = !crew;
+    room.classList.toggle('is-mod', named && isMod); room.classList.toggle('is-crew', !!crew);
+    text.placeholder = team ? 'Write as the team' : 'Say something';
+    var shown = team ? crew.name : named ? who.name : '', faceKey = (team ? 'team ' : '') + shown;
+    if (shown && myFace && myFace.getAttribute('data-name') !== faceKey) { myFace.textContent = ''; myFace.appendChild(face({ name: shown, kind: team ? 'team' : 'chat' })); myFace.setAttribute('data-name', faceKey); }
+    if (shown) me.querySelector('span').textContent = team ? 'You write as ' + shown + '.' : 'You are ' + shown + (crew ? ', an admin.' : isMod ? ', a moderator.' : '.');
   }
   open.addEventListener('click', function () {
     join.hidden = false; joinShown = Date.now(); forms(); tell('');
@@ -353,6 +352,7 @@
   function post() {
     var value = text.value.trim();
     if (!value) return;
+    if (crew && !named) { if (crew.say(value)) { text.value = ''; grow(); tell(''); toEnd(); } return; }
     if (!send({ t: 'say', text: value })) tell('The chat is reconnecting. Your message is still here.');
   }
   q('leave').addEventListener('click', function () {
@@ -362,16 +362,16 @@
   // ------------------------------------------------------------- reactions
   var layer = q('taps'), waiting = { amen: 0, heart: 0, flame: 0 }, own = { amen: 0, heart: 0, flame: 0 }, tapTimer = 0;
   function float(kind) {
-    if (calm || document.hidden || layer.children.length > 40) return;
+    if (calm || document.hidden || layer.children.length > 30) return;
     var el = make('span', 'tap tap--' + kind);
     if (kind === 'amen') el.textContent = 'Amen'; else el.appendChild(icon(kind, 40));
-    el.style.right = (4 + Math.random() * 22) + '%';
-    el.style.setProperty('--drift', (Math.random() * 70 - 35).toFixed(0) + 'px');
-    el.style.animationDuration = (2.6 + Math.random() * 1.4).toFixed(2) + 's';
+    var secs = 12 + Math.random() * 3;
+    el.style.setProperty('--x', Math.random().toFixed(2));
+    el.style.animationDuration = secs.toFixed(2) + 's, ' + (2.4 + Math.random()).toFixed(2) + 's';
     layer.appendChild(el);
-    setTimeout(function () { if (el.parentNode) layer.removeChild(el); }, 4200);
+    setTimeout(function () { if (el.parentNode) layer.removeChild(el); }, secs * 1000 + 200);
   }
-  function flood(kind, n) { for (var i = 0; i < Math.min(n, 12); i++) setTimeout(float, i * 80 + Math.random() * 60, kind); }
+  function flood(kind, n) { for (var i = 0; i < Math.min(n, 12); i++) setTimeout(float, i * 420 + Math.random() * 200, kind); }
   q('react').addEventListener('click', function (e) {
     var b = e.target.closest('[data-react]');
     if (!b) return;
@@ -433,7 +433,7 @@
       } else if (d.t === 'set') apply(d.set);
       else if (d.t === 'watching') { watching = d.n; crowd(); }
       else if (d.t === 'msg') add(d.m);
-      else if (d.t === 'gone-msg') drop(d.ids);
+      else if (d.t === 'gone-msg') drop(d.ids, true);
       else if (d.t === 'did') did(d);
       else if (d.t === 'mods') d.ids.forEach(function (id) { var el = document.getElementById('m' + id); if (el) badge(el, d.on); });
       else if (d.t === 'taps') {
@@ -471,6 +471,9 @@
     if ((now > start - MINUTE && now < start + 12 * MINUTE) || (now > start + 44 * MINUTE && now < start + 6 * HOUR)) send({ t: 'air' });
   }
   setInterval(ask, 30000);
+
+  // What crew.js may use. use(null) puts the page back to what a visitor has.
+  window.zionLive = { make: make, dollars: dollars, tell: tell, drop: drop, did: did, use: function (c) { crew = c; forms(); } };
 
   title(); forms(); fit(); draw();
   setInterval(draw, 1000);

@@ -327,3 +327,24 @@
 @media (prefers-reduced-motion: reduce) {
   .opening__art img, .lv__lamp, .msg, .bar .is-hit, .lv[data-stage="near"] .opening__line { animation: none !important; }
 }
+
+/* ---- past live shows: a player with its playlist beside it ---- */
+.past__box { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr); gap: clamp(18px, 2vw, 32px); padding: clamp(12px, 1.4vw, 22px); border: 1px solid var(--line); border-radius: var(--round); background: linear-gradient(160deg, var(--card-2), var(--card)); }
+.past__screen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: #0b0811; scroll-margin-top: 90px; box-shadow: 0 24px 50px -34px rgba(0,0,0,.9); }
+.past__screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.past__main h3 { margin-top: 18px; font-size: clamp(28px, 2.5vw, 38px); line-height: 1.1; text-wrap: balance; }
+.past__main p { margin-top: 6px; font-size: 19px; color: var(--soft); }
+.past__list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.past__list a { display: grid; grid-template-columns: 142px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px; border: 1px solid transparent; border-radius: 16px; color: var(--text); text-decoration: none; transition: background .2s, border-color .2s; }
+.past__list a:hover { background: var(--card-2); border-color: var(--line); }
+.past__list a[aria-current] { background: var(--card-2); border-color: var(--gold); }
+.past__list img { width: 100%; height: auto; border-radius: 10px; }
+.past__list a > span { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 18px; line-height: 1.35; color: var(--soft); }
+.past__list a > span > span { white-space: nowrap; }
+.past__list b { flex: 0 0 100%; font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--text); text-wrap: pretty; }
+@media (max-width: 1099px) { .past__box { grid-template-columns: minmax(0, 1fr); } .past__list { margin-top: 4px; } }
+@media (max-width: 599px) {
+  .past__box { padding: 10px; }
+  .past__main h3, .past__main p { padding-inline: 6px; }
+  .past__list a { grid-template-columns: 122px minmax(0, 1fr); gap: 12px; padding: 8px 6px; }
+}

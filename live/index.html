@@ -24,9 +24,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
-<link rel="stylesheet" href="/home-gather.css?v=1ff4b74b">
+<link rel="stylesheet" href="/home-gather.css?v=a4bd37ae">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/live.css?v=cf547a6b">
+<link rel="stylesheet" href="/live.css?v=231e0bb8">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -185,6 +185,46 @@
   </div>
 </section>
 
+<!-- PAST LIVE SHOWS: a free playlist. The videos play from our Rumble channel, inside this page (/past.js).
+     After each show: copy one <li>, put it first with aria-current, and give it the show's Rumble page, player id,
+     picture and words. Then put the same id and words in the big screen. -->
+<section class="zh-sec past" id="past" aria-labelledby="past-title">
+  <div class="zh-wrap">
+    <div class="zh-sec__head"><h2 id="past-title">Past live shows</h2><p>Free to watch</p></div>
+    <div class="past__box">
+      <div class="past__main">
+        <div class="past__screen" data-past="screen">
+          <iframe src="https://rumble.com/embed/v7igihg/" title="Urgent Warning: Death Is Coming in 2027" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+        </div>
+        <h3 data-past="name">Urgent Warning: Death Is Coming in 2027</h3>
+        <p data-past="when">December 27, 2 hr 7 min</p>
+      </div>
+      <ol class="past__list" data-past="list" aria-label="Choose a show">
+      <li><a href="https://rumble.com/v7kmvey-urgent-warning-death-is-coming-in-2027-shane-baldwin-live.html" target="_blank" rel="noopener" data-play="v7igihg" aria-current="true">
+        <img src="/images/past/death-is-coming-2027-480.webp" width="480" height="270" loading="lazy" alt="">
+        <span><b>Urgent Warning: Death Is Coming in 2027</b> <span>December 27</span> <span>2 hr 7 min</span></span>
+      </a></li>
+      <li><a href="https://rumble.com/v7kj7fy-a-pastor-warned-at-3-am-the-bride-is-asleep-the-birth-of-christ-within-you.html" target="_blank" rel="noopener" data-play="v7icuig">
+        <img src="/images/past/bride-is-asleep-480.webp" width="480" height="270" loading="lazy" alt="">
+        <span><b>A Pastor Warned at 3 AM the Bride Is Asleep</b> <span>December 22</span> <span>2 hr 11 min</span></span>
+      </a></li>
+      <li><a href="https://rumble.com/v7kj7io-brandon-biggs-tells-pastors-dont-be-so-quick-to-call-it-demonic.html" target="_blank" rel="noopener" data-play="v7icul6">
+        <img src="/images/past/brandon-biggs-tells-pastors-480.webp" width="480" height="270" loading="lazy" alt="">
+        <span><b>Brandon Biggs Tells Pastors: Don’t Be So Quick to Call It Demonic</b> <span>December 20</span> <span>2 hr 30 min</span></span>
+      </a></li>
+      <li><a href="https://rumble.com/v7kj7v6-even-catholics-are-seeing-omens-for-2027-and-enoch-46-warned-us.html" target="_blank" rel="noopener" data-play="v7icuxo">
+        <img src="/images/past/catholics-omens-2027-480.webp" width="480" height="270" loading="lazy" alt="">
+        <span><b>Even Catholics Are Seeing Omens for 2027</b> <span>December 18</span> <span>2 hr 8 min</span></span>
+      </a></li>
+      <li><a href="https://rumble.com/v7kj89a-the-last-christmas-2027-warning-and-a-new-revelation-from-enoch-44-shane-ba.html" target="_blank" rel="noopener" data-play="v7icvbs">
+        <img src="/images/past/the-last-christmas-480.webp" width="480" height="270" loading="lazy" alt="">
+        <span><b>The Last Christmas? 2027 Warning and Enoch 44</b> <span>December 15</span> <span>1 hr 47 min</span></span>
+      </a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
 <section class="zh-wrap zh-find" aria-label="Follow Zion Media">
   <p>Find us on</p>
   <ul class="zh-social">
@@ -290,7 +330,8 @@
 
 <script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/updates.js?v=cf1624bb" defer></script>
-<script src="/live.js?v=7a536e47" defer></script>
+<script src="/live.js?v=8cdf45b2" defer></script>
+<script src="/past.js?v=58e963b6" defer></script>
 <script src="/crew.js?v=b494bbce" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

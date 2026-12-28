@@ -64,25 +64,53 @@
     });
     return b;
   }
+  /* One round letter for each person, as on YouTube. The same name always gets the same color, here and on the live page. */
+  function face(m) {
+    var h = 0, el = make('span', 'face');
+    el.setAttribute('aria-hidden', 'true');
+    if (m.kind === 'team') { el.className = 'face face--team'; var i = make('img'); i.src = '/images/favicon.svg'; i.alt = ''; el.appendChild(i); return el; }
+    for (var n = 0; n < m.name.length; n++) h = (h * 31 + m.name.charCodeAt(n)) % 12;
+    el.className = 'face face--' + h; el.textContent = (Array.from(m.name.replace(/[^\p{L}\p{N}]/gu, ''))[0] || '?').toUpperCase();
+    return el;
+  }
+  function icon(name) {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
+    svg.setAttribute('width', 26); svg.setAttribute('height', 26); svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#i-' + name); svg.appendChild(use); return svg;
+  }
   function row(m) {
-    var li = make('li', 'say say--' + m.kind + (m.state === 'gone' ? ' is-gone' : ''));
+    var li = make('li', 'say say--' + m.kind + (m.state === 'gone' ? ' is-gone' : '') + (m.pid && mods[m.pid] ? ' is-mod' : ''));
     li.id = 'm' + m.id;
+    li.appendChild(face(m));
     var p = make('p', 'say__text');
     p.appendChild(make('b', '', m.name));
-    if (m.kind === 'team') p.appendChild(make('i', '', 'Team'));
+    if (m.kind === 'team') p.appendChild(make('span', 'dk-hide', ' (team) '));
     if (m.pid && mods[m.pid]) p.appendChild(make('i', 'is-mod', 'Moderator'));
     if (m.kind === 'super') p.appendChild(make('i', '', dollars(m.amount)));
-    p.appendChild(document.createTextNode(' ' + m.text));
+    p.appendChild(document.createTextNode(m.text));
     li.appendChild(p);
     var acts = make('div', 'say__acts');
-    if (m.state === 'gone') acts.appendChild(act('Put back', function () { send({ t: 'restore', id: m.id }); }));
-    else {
-      acts.appendChild(act('Remove', function () { send({ t: 'remove', id: m.id }); }));
-      if (m.pid) acts.appendChild(sure('Block', 'Block ' + m.name + '?', function () { send({ t: 'block', pid: m.pid }); }));
-      if (m.pid && !mods[m.pid]) acts.appendChild(sure('Make moderator', 'Yes, make moderator', function () { send({ t: 'mod-add', pid: m.pid }); }, 'is-yes'));
-    }
     li.appendChild(acts);
+    if (m.state === 'gone') { var back = act('Put back', function () { send({ t: 'restore', id: m.id }); }); back.className = 'say__back'; acts.appendChild(back); }
+    else {
+      // Remove also shows by itself under the mouse. The three dots hold everything, for phones and the keyboard.
+      var remove = function () { send({ t: 'remove', id: m.id }); }, quick = act('Remove', remove);
+      quick.className = 'say__quick'; quick.tabIndex = -1; quick.setAttribute('aria-hidden', 'true');
+      var menu = make('div', 'say__menu'), dots = act('', function () { unfold(li.classList.contains('is-open') ? null : li); });
+      dots.className = 'say__dots'; dots.appendChild(icon('dots'));
+      dots.setAttribute('aria-label', 'Choices for this message from ' + m.name); dots.setAttribute('aria-expanded', 'false');
+      acts.appendChild(quick); acts.appendChild(dots); li.appendChild(menu);
+      menu.appendChild(act('Remove', remove));
+      if (m.pid) menu.appendChild(sure('Block', 'Block ' + m.name + '?', function () { send({ t: 'block', pid: m.pid }); }));
+      if (m.pid && !mods[m.pid]) menu.appendChild(sure('Make moderator', 'Yes, make moderator', function () { send({ t: 'mod-add', pid: m.pid }); }, 'is-yes'));
+    }
     return li;
+  }
+  /* One message's choices are open at a time. */
+  function unfold(li) {
+    var was = list.querySelector('.is-open');
+    if (was) { was.classList.remove('is-open'); was.querySelector('.say__dots').setAttribute('aria-expanded', 'false'); }
+    if (li) { li.classList.add('is-open'); li.querySelector('.say__dots').setAttribute('aria-expanded', 'true'); li.scrollIntoView({ block: 'nearest' }); }
   }
   var all = {}, mods = {};
   function add(m, quiet) {
@@ -205,7 +233,7 @@
     items.forEach(function (p) {
       var li = make('li'), who = make('span', '', p.name), small = note(p);
       if (small) who.appendChild(make('small', '', small));
-      li.appendChild(who); li.appendChild(again ? sure(label, again, function () { fn(p); }) : act(label, function () { fn(p); }));
+      li.appendChild(face(p)); li.appendChild(who); li.appendChild(again ? sure(label, again, function () { fn(p); }) : act(label, function () { fn(p); }));
       q(box).appendChild(li);
     });
   }

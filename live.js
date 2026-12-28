@@ -202,7 +202,15 @@
     undoTimer = setTimeout(did, 20000, { do: 'undo' });
   }
   function dollars(cents) { return '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100); }
-  function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 6; return h; }
+  /* One round letter for each person, as on YouTube. The same name always gets the same color, here and on the team page. */
+  function face(m) {
+    var h = 0, el = make('span', 'face');
+    el.setAttribute('aria-hidden', 'true');
+    if (m.kind === 'team') { el.className = 'face face--team'; var i = make('img'); i.src = '/images/favicon.svg'; i.alt = ''; el.appendChild(i); return el; }
+    for (var n = 0; n < m.name.length; n++) h = (h * 31 + m.name.charCodeAt(n)) % 12;
+    el.className = 'face face--' + h; el.textContent = (Array.from(m.name.replace(/[^\p{L}\p{N}]/gu, ''))[0] || '?').toUpperCase();
+    return el;
+  }
 
   /* Only the team may post links, and only safe ones become links. Everything else stays plain text. */
   function words(el, text, links) {
@@ -217,14 +225,15 @@
     var li = make('li', 'msg msg--' + m.kind);
     li.id = 'm' + m.id;
     if (m.kind === 'super') {
-      var top = make('p', 'msg__gift'); top.appendChild(make('b', '', m.name)); top.appendChild(make('span', 'msg__sum', dollars(m.amount || 0)));
+      var top = make('p', 'msg__gift'); top.appendChild(face(m)); top.appendChild(make('b', '', m.name)); top.appendChild(make('span', 'msg__sum', dollars(m.amount || 0)));
       li.appendChild(top);
       li.appendChild(make('p', 'msg__text', m.text || 'Thank you for your support.'));
       return li;
     }
     var p = make('p', 'msg__text');
-    p.appendChild(make('b', 'msg__name msg__name--' + hue(m.name), m.name));
-    if (m.kind === 'team') p.appendChild(make('span', 'msg__team', 'Team'));
+    li.appendChild(face(m));
+    p.appendChild(make('b', 'msg__name', m.name));
+    if (m.kind === 'team') p.appendChild(make('span', 'lv-hide', ' (team)'));
     p.appendChild(document.createTextNode(' '));
     words(p, m.text, m.kind === 'team');
     li.appendChild(p);
@@ -237,6 +246,7 @@
     var name = li.querySelector('.msg__name'), was = li.querySelector('.msg__mod');
     if (on && !was) name.insertAdjacentElement('afterend', make('span', 'msg__team msg__mod', 'Moderator'));
     if (!on && was) was.parentNode.removeChild(was);
+    li.classList.toggle('is-moderator', !!on);
   }
   /* Only moderators see these. The chat service checks every press, so showing them would give nobody anything. */
   function dots(li, m) {
@@ -293,7 +303,7 @@
     box.textContent = ''; box.hidden = !c;
     if (!c) return;
     var p = make('p', 'chat__card-text');
-    p.appendChild(make('span', 'chat__card-who', 'From the team'));
+    p.appendChild(make('span', 'chat__card-who', 'Pinned by the team'));
     p.appendChild(document.createTextNode(' ' + c.text));
     box.appendChild(p);
     if (/^https:\/\//.test(c.url || '')) {
@@ -302,7 +312,7 @@
   }
 
   // ------------------------------------------------------------- the chat: writing
-  var join = q('join'), say = q('say'), open = q('open'), me = q('me'), text = document.getElementById('lv-text');
+  var join = q('join'), say = q('say'), open = q('open'), me = q('me'), myFace = q('face'), text = document.getElementById('lv-text');
   var who = read(SAVED), named = false, joinShown = 0, joining = false, isMod = false;
 
   function canWrite() { return online && set.open && !set.backup; }
@@ -316,6 +326,7 @@
     open.textContent = !online ? 'Connecting to the chat' : !set.open ? 'The chat is closed right now' : 'Join the chat';
     me.hidden = !named;
     room.classList.toggle('is-mod', named && isMod);
+    if (named && myFace.getAttribute('data-name') !== who.name) { myFace.textContent = ''; myFace.appendChild(face({ name: who.name })); myFace.setAttribute('data-name', who.name); }
     if (named) me.querySelector('span').textContent = 'You are ' + who.name + (isMod ? ', a moderator.' : '.');
   }
   open.addEventListener('click', function () {

@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=1ff4b74b">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/live.css?v=112c6a2b">
+<link rel="stylesheet" href="/live.css?v=27c46d4b">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -126,6 +126,8 @@
             </div>
 
           </div>
+          <!-- Live captions, under the video and never over it. Not announced: it changes too often to be read aloud. -->
+          <div class="caps" data-live="caps" role="region" aria-label="Captions" aria-live="off" hidden><div class="caps__two"><p data-live="caps-text"></p></div></div>
         </div>
 
         <div class="bar">
@@ -136,6 +138,7 @@
           </div>
           <div class="bar__more">
             <button type="button" class="like" data-live="like" aria-pressed="false" hidden><svg width="24" height="24" aria-hidden="true"><use href="#i-thumb"/></svg><span>Like</span><b data-live="likes" hidden></b></button>
+            <button type="button" class="cc" data-live="cc" aria-pressed="false" aria-label="Captions" hidden>CC</button>
             <div class="share" data-live="sharing">
               <button type="button" class="share__btn" data-live="share" aria-expanded="false" aria-controls="share-menu"><svg width="24" height="24" aria-hidden="true"><use href="#i-share"/></svg><span data-live="share-word" role="status">Share</span></button>
               <div class="share__menu" id="share-menu" data-live="share-menu" hidden>
@@ -315,7 +318,7 @@
 
 <script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/updates.js?v=cf1624bb" defer></script>
-<script src="/live.js?v=87a2a0f6" defer></script>
+<script src="/live.js?v=2cacab10" defer></script>
 <script src="/crew.js?v=b494bbce" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

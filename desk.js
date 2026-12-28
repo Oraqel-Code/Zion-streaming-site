@@ -219,6 +219,7 @@
   function paint(next) {
     set = next;
     [].forEach.call(q('show').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === set.show)); });
+    if (document.activeElement !== id('dk-cc-delay')) id('dk-cc-delay').value = set.ccDelay || 0;
     q('open').setAttribute('aria-checked', String(set.open));
     q('backup').setAttribute('aria-checked', String(set.backup));
     id('dk-slow').value = String([0, 3, 10, 30].filter(function (n) { return n >= set.slow; }).concat(60)[0]);
@@ -348,7 +349,7 @@
   });
 
   // ------------------------------------------------------------- folding boxes that stay as they were left
-  ['ask', 'poll'].forEach(function (name) {
+  ['ask', 'poll', 'cc'].forEach(function (name) {
     var box = q(name + '-box'), saved = 'zs-desk-open-' + name;
     try { box.open = localStorage.getItem(saved) === '1'; } catch (e) {}
     box.addEventListener('toggle', function () { try { localStorage.setItem(saved, box.open ? '1' : '0'); } catch (e) {} });
@@ -436,6 +437,110 @@
     downTimer = setTimeout(downLabel, 4000);
   });
 
+  // ------------------------------------------------------------- live captions
+  /* This computer shares the tab that plays our live page, keeps only its sound, and sends it to the chat service
+     to be written down. The page must stay open while captions run. */
+  var UA = navigator.userAgent;
+  var canCaption = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.AudioWorkletNode) && /Chrome\//.test(UA) && !/Mobi|Android|iPhone|iPad/.test(UA);
+  var cap = null; // this page's own session: { stream, audio, ws, id, ready, fails, quietSince, timer }
+  var others = { on: false };
+
+  function capWrong(why) { q('cc-wrong').textContent = why || ''; q('cc-wrong').hidden = !why; }
+  function drawCaps() {
+    var mine = !!cap, running = mine || others.on;
+    q('cc-n').textContent = running ? 'On' : '';
+    q('cc-state').textContent = mine ? (cap.ready ? 'Captions are running from this computer.' : 'Starting captions.') : others.on ? others.by + ' is running captions.' : 'Captions are off.';
+    q('cc-nope').hidden = canCaption;
+    q('cc-how').hidden = !canCaption || running;
+    q('cc-start').hidden = !canCaption || running;
+    q('cc-stop').hidden = !mine;
+    q('cc-live').hidden = !mine;
+  }
+  function captionsOff(why) {
+    var was = cap; cap = null;
+    if (!was) return;
+    clearTimeout(was.timer);
+    if (was.ws) { was.ws.onclose = null; was.ws.onmessage = null; was.ws.close(1000); }
+    if (was.stream) was.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
+    if (was.audio) was.audio.close();
+    capWrong(why); drawCaps();
+  }
+  function level(peak) {
+    var shown = Math.min(100, Math.round(Math.sqrt(peak / 32768) * 100));
+    q('cc-level').setAttribute('aria-valuenow', shown);
+    q('cc-level').firstElementChild.style.width = shown + '%';
+  }
+  function chunk(mine, data) {
+    if (cap !== mine) return;
+    level(data.peak);
+    var now = Date.now();
+    if (data.peak > 100) {
+      if (mine.silent) { mine.silent = false; capWrong(''); }
+      mine.quietSince = now;
+    } else if (!mine.silent && now - mine.quietSince > 10000) {
+      mine.silent = true;
+      capWrong('The sound has gone silent. Check that the live page is still playing. Captions stop after a minute of silence.');
+    }
+    if (mine.ready && mine.ws.readyState === 1 && mine.ws.bufferedAmount < 320000) mine.ws.send(data.pcm);
+  }
+  function capConnect(mine) {
+    var socket = mine.ws = new WebSocket(address + '/captions');
+    socket.onopen = function () { socket.send(JSON.stringify(mine.id ? { t: 'key', key: key, again: mine.id } : { t: 'key', key: key })); };
+    socket.onclose = function () {
+      if (cap !== mine) return;
+      mine.ready = false; mine.fails++; drawCaps();
+      capWrong('Connection lost. Trying again.');
+      mine.timer = setTimeout(capConnect, Math.min(15000, 800 * Math.pow(2, Math.min(mine.fails, 5))), mine);
+    };
+    socket.onmessage = function (e) {
+      if (cap !== mine) return;
+      var d = JSON.parse(e.data);
+      if (d.t === 'ready') { mine.id = d.id; mine.ready = true; mine.fails = 0; mine.quietSince = Date.now(); mine.silent = false; capWrong(''); drawCaps(); }
+      else if (d.t === 'line') { q('cc-line').textContent = d.text; if (mine.dropped) { mine.dropped = false; capWrong(''); } }
+      else if (d.t === 'retry') { mine.dropped = true; capWrong('The caption service dropped. Trying again.'); }
+      else if (d.t === 'no' || d.t === 'stopped') captionsOff(d.why);
+    };
+  }
+  function captionsOn() {
+    if (cap || !canCaption) return;
+    capWrong('');
+    // Made while the press is still fresh, or the browser holds the sound back.
+    var mine = cap = { audio: new AudioContext(), stream: null, ws: null, id: '', ready: false, fails: 0, quietSince: Date.now(), silent: false, dropped: false, timer: 0 };
+    q('cc-line').textContent = 'Waiting for the first words.';
+    level(0); drawCaps();
+    navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
+      if (cap !== mine) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      mine.stream = stream;
+      var sound = stream.getAudioTracks()[0];
+      if (!sound) { captionsOff('No sound was shared. Press Start captions again, pick the live page tab, and turn on "Also share tab audio".'); return; }
+      // Only the sound is wanted. It carries on without the picture.
+      stream.getVideoTracks().forEach(function (t) { t.stop(); });
+      sound.onended = function () { captionsOff('Sharing was stopped, so captions stopped.'); };
+      return mine.audio.audioWorklet.addModule('/captions-worklet.js').then(function () {
+        if (cap !== mine) return;
+        var node = new AudioWorkletNode(mine.audio, 'captions');
+        node.port.onmessage = function (e) { chunk(mine, e.data); };
+        mine.audio.createMediaStreamSource(new MediaStream([sound])).connect(node);
+        // It writes nothing out; being joined to the speakers is what keeps it running.
+        node.connect(mine.audio.destination);
+        mine.audio.resume();
+        capConnect(mine);
+      });
+    }).catch(function (e) {
+      if (cap !== mine) return;
+      captionsOff(e && e.name === 'NotAllowedError' ? 'Permission was refused, so captions did not start. Press Start captions to try again.' : 'Captions did not start. Please try again.');
+    });
+  }
+  q('cc-start').addEventListener('click', captionsOn);
+  q('cc-stop').addEventListener('click', function () { captionsOff(''); others = { on: false }; drawCaps(); });
+  window.addEventListener('beforeunload', function (e) { if (cap) { e.preventDefault(); e.returnValue = ''; } });
+  var delay = id('dk-cc-delay');
+  form('cc-delay-form', function () {
+    var typed = delay.value.trim();
+    if (!/^\d+(\.\d)?$/.test(typed) || Number(typed) > 15) { toast('Type a number from 0 to 15.'); return; }
+    if (send({ t: 'set', ccDelay: Number(typed) })) toast('Saved.');
+  });
+
   // ------------------------------------------------------------- the connection
   function connect() {
     if (!key) { locked('Open this page with the private link you were given, or paste it here.'); return; }
@@ -445,7 +550,7 @@
       if (ws !== self) return;
       ws = null;
       if (stop) return;
-      if (e.code === 1008 && /switched off/.test(e.reason)) { try { localStorage.removeItem(SAVED); } catch (err) {} locked('This link was switched off. Ask Jordan for a new one.'); return; }
+      if (e.code === 1008 && /switched off/.test(e.reason)) { captionsOff(''); try { localStorage.removeItem(SAVED); } catch (err) {} locked('This link was switched off. Ask Jordan for a new one.'); return; }
       fails++; q('off').hidden = false;
       if (!q('lock').hidden) q('lock-note').textContent = 'The chat service did not answer. Trying again.';
       setTimeout(connect, Math.min(15000, 800 * Math.pow(2, Math.min(fails, 5))));
@@ -466,11 +571,13 @@
         // An older chat service sends neither of these, and then their boxes stay away.
         q('ask-box').hidden = !d.questions; q('poll-box').hidden = d.poll === undefined;
         Object.keys(done).forEach(forgetDone); questions(d.questions || []); drawPoll(d.poll || null);
+        q('cc-box').hidden = !d.captions; others = d.captions || { on: false }; drawCaps();
         paint(d.set); count(d.n);
       } else if (d.t === 'msg') { add(d.m); settled(d.m.id); }
       else if (d.t === 'gone-msg') d.ids.forEach(function (n) { settled(n); if (done[n]) { forgetDone(n); drawAsks(); } if (all[n] && id('m' + n)) { all[n].state = 'gone'; add(all[n]); } });
       else if (d.t === 'questions') questions(d.list);
       else if (d.t === 'poll') drawPoll(d.poll);
+      else if (d.t === 'captions') { others = d; drawCaps(); }
       else if (d.t === 'wait') waiting(d.m);
       else if (d.t === 'set') paint(d.set);
       else if (d.t === 'next') savedShow(d.at);

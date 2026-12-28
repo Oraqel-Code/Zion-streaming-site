@@ -126,6 +126,20 @@
 .bar .share__menu button:hover, .share__menu a:hover, .share__menu [data-share]:focus-visible { background: var(--gold); color: #1a1206; outline-offset: -3px; }
 .share__menu svg { flex: none; }
 
+/* ---- live captions: a two-line strip hanging from the video's frame ---- */
+.lv { --caps-size: clamp(20px, 1.6vw, 25px); --caps-h: calc(var(--caps-size) * 2.7 + 20px); }
+.screen { position: relative; }
+.caps { position: absolute; top: calc(100% + 6px); left: 0; right: 0; height: var(--caps-h); padding: 8px 16px; border: 1.5px solid var(--gold); border-radius: 16px; background: var(--bg); color: var(--text); font-size: var(--caps-size); font-weight: 600; line-height: 1.35; text-align: center; }
+/* Exactly two lines tall, filled from the bottom, so the newest words are always in view and nothing jumps. */
+.caps__two { display: flex; flex-direction: column; justify-content: flex-end; height: 2.7em; overflow: hidden; }
+.caps p { flex: none; overflow-wrap: anywhere; transition: opacity .4s; }
+.caps.is-quiet p { opacity: 0; }
+.screen.has-caps ~ .bar { padding-top: calc(var(--caps-h) + 16px); }
+.bar .cc { min-width: 62px; font-size: 20px; font-weight: 800; letter-spacing: .06em; }
+.bar .cc[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #1a1206; }
+.lv[data-chat="theirs"] :is(.cc, .caps) { display: none; }
+.lv[data-chat="theirs"] .screen.has-caps ~ .bar { padding-top: 14px; }
+
 /* ---- the chat ---- */
 /* Frosted glass: a soft copy of the sky under a tint. It is a picture, not a live blur, so it cannot flicker. */
 :root { --glass: linear-gradient(165deg, rgba(50,39,70,.86), rgba(19,14,30,.94)), url('/images/music/dawn-soft.webp') center / cover; --edge: rgba(255,255,255,.17); --shine: rgba(255,255,255,.22); --well: rgba(9,6,17,.56); --hover: rgba(255,255,255,.07); --name: #cdc5ba; --mod: #9dbdff; --mod-back: rgba(120,160,255,.17); }
@@ -307,6 +321,14 @@
 @container chat (max-height: 600px) {
   .chat__head { padding: 10px 18px 8px; }
   .chat__head h2 { font-size: 29px; }
+}
+
+/* ---- wide screens: the chat stands exactly as tall as the video ---- */
+@media (min-width: 1240px) {
+  .lv[data-view="side"]:not([data-chat="theirs"]) .lv__grid { grid-template: 'head head' auto 'screen chat' auto 'bar bar' auto / minmax(0, 1fr) clamp(370px, 28vw, 490px); }
+  .lv:not([data-view="big"]) .chat { min-height: 0; }
+  /* A poll needs more than that, so while one is up the chat runs down past the buttons again. */
+  .lv[data-view="side"]:not([data-chat="theirs"]) .lv__grid:has(.chat__poll:not([hidden])) { grid-template: 'head head' auto 'screen chat' auto 'bar chat' auto / minmax(0, 1fr) clamp(370px, 28vw, 490px); }
 }
 
 /* ---- bigger video: the chat moves below ---- */

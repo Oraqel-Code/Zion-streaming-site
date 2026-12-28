@@ -488,6 +488,54 @@
     });
   }
 
+  // ------------------------------------------------------------- live captions
+  /* The team's computer sends the show's sound and the chat service writes it down. The words come here only when
+     this browser has captions on. */
+  var ccButton = q('cc'), caps = q('caps'), screen = room.querySelector('.screen');
+  var ccOn = read('zs-cc') === true, running = false;
+  var said = '', now = '', segment = '', quietTimer = 0, late = [];
+  var QUIET_MS = 6000;
+
+  function clearCaps() {
+    late.forEach(clearTimeout); late = [];
+    clearTimeout(quietTimer);
+    said = now = segment = '';
+    put('caps-text', '');
+    caps.classList.add('is-quiet');
+  }
+  function paintCaps() {
+    var offered = !!can.cc && running && online;
+    var shown = offered && ccOn;
+    ccButton.hidden = !offered;
+    ccButton.setAttribute('aria-pressed', String(ccOn));
+    if (caps.hidden === !shown) return;
+    caps.hidden = !shown;
+    screen.classList.toggle('has-caps', shown);
+    if (!shown) clearCaps();
+  }
+  /* A line still being heard is replaced as it grows. A finished one stays, and the next follows it. */
+  function hear(d) {
+    if (!ccOn) return;
+    clearTimeout(quietTimer);
+    if (d.id !== segment && now) { said = (said + ' ' + now).slice(-240); }
+    segment = d.id; now = d.text;
+    if (d.final) { said = (said + ' ' + now).slice(-240); now = ''; }
+    put('caps-text', (said + ' ' + now).trim());
+    caps.classList.remove('is-quiet');
+    quietTimer = setTimeout(function () { caps.classList.add('is-quiet'); said = now = ''; }, QUIET_MS);
+  }
+  function caption(d) {
+    var wait = (Number(set.ccDelay) || 0) * 1000;
+    if (!wait) { hear(d); return; }
+    var timer = setTimeout(function () { late.splice(late.indexOf(timer), 1); hear(d); }, wait);
+    late.push(timer);
+  }
+  ccButton.addEventListener('click', function () {
+    ccOn = !ccOn; write('zs-cc', ccOn ? true : null);
+    send({ t: 'cc', on: ccOn });
+    paintCaps();
+  });
+
   // ------------------------------------------------------------- share
   var SHARE = { title: 'Zion Media live', url: 'https://www.zionstreaming.com/live/' };
   var sharing = q('sharing'), shareButton = q('share'), menu = q('share-menu'), wordTimer = 0;
@@ -573,6 +621,8 @@
         d.list.forEach(function (m) { add(m, true); });
         can = {}; (d.can || []).forEach(function (k) { can[k] = 1; });
         likeCount = d.likes || 0; paintLike();
+        running = !!d.captions; clearCaps(); paintCaps();
+        if (can.cc && ccOn) send({ t: 'cc', on: true });
         setPoll(d.poll || null);
         apply(d.set);
         if (d.can) send({ t: 'hi', device: device });
@@ -593,6 +643,8 @@
       } else if (d.t === 'liked') { liked = d.on; likeCount = d.n; likeWas = null; paintLike(); }
       else if (d.t === 'likes') { likeCount = d.n; if (d.fresh) liked = false; paintLike(); }
       else if (d.t === 'poll') setPoll(d.poll);
+      else if (d.t === 'captions') { running = d.on; paintCaps(); }
+      else if (d.t === 'cc') caption(d);
       else if (d.t === 'voted') { setPoll(d.poll); if (poll && poll.id === d.id) { choice = d.choice; drawPoll(); } }
       else if (d.t === 'me') {
         var picked = 'mod' in d && !d.token && named && !!d.mod !== isMod; // changed while they were here, not on arrival
@@ -610,7 +662,7 @@
   function lost() {
     ws = null; online = false; fails++;
     put('state', everOnline ? 'Reconnecting' : '');
-    crowd(); forms(); paintLike();
+    crowd(); forms(); paintLike(); paintCaps();
     if (fails >= 3) useChat('theirs'); // our chat is down: OneStream's takes over until ours is back
     setTimeout(connect, Math.min(30000, 1000 * Math.pow(2, Math.min(fails, 5))) * (0.6 + Math.random() * 0.8));
   }

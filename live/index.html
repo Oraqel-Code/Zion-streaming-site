@@ -26,7 +26,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=56758bdf">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/live.css?v=1549ec06">
+<link rel="stylesheet" href="/streams.css?v=562e3d9d">
+<link rel="stylesheet" href="/live.css?v=27c46d4b">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -48,6 +49,7 @@
     <a class="zh-logo" href="/" aria-label="Zion Streaming home"><img src="/images/zion-streaming-logo-544.webp" width="544" height="255" alt="Zion Streaming"></a>
     <nav class="zh-nav" id="nav" aria-label="Main">
       <a href="/live/" aria-current="page">Live</a>
+      <a href="/shows/">Shows</a>
       <a href="https://www.theziongathering.com">Gatherings</a>
       <a href="/about/">About</a>
       <a href="/updates/">Updates</a>
@@ -224,46 +226,58 @@
   </div>
 </section>
 
-<!-- PAST LIVE SHOWS: a free playlist. The videos play here, without ads, from watch.zionstreaming.com (/past.js).
-     After each show: copy one <li>, put it first, and give it the show's video id there, its Rumble page (the backup when
-     scripts are off), picture and words. Then put the same picture, words and link in the big screen. -->
+<!-- LIVE STREAMS: free, and they play right here. To add a show, edit tools/live-streams.json and run tools/live_streams.py. -->
 <section class="zh-sec past" id="past" aria-labelledby="past-title">
   <div class="zh-wrap">
-    <div class="zh-sec__head"><h2 id="past-title">Past live shows</h2><p>Free to watch</p></div>
-    <div class="past__box">
+    <div class="zh-sec__head"><h2 id="past-title">Live Streams</h2><p>Free to watch</p></div>
+    <!-- PLAYLIST: written by tools/live_streams.py -->
+    <div class="past__box" data-past="box">
       <div class="past__main">
         <div class="past__screen" data-past="screen">
-          <a class="past__play" data-past="play" href="https://rumble.com/v7kmvey-urgent-warning-death-is-coming-in-2027-shane-baldwin-live.html" target="_blank" rel="noopener" aria-label="Play Urgent Warning: Death Is Coming in 2027">
+          <a class="past__play" data-past="play" href="https://watch.zionstreaming.com/w/sGXjRpGbq3VnKjhEUYwBvW" target="_blank" rel="noopener" aria-label="Play Urgent Warning: Death Is Coming in 2027">
             <img src="/images/past/death-is-coming-2027.webp" width="1280" height="720" loading="lazy" alt="">
             <span class="past__disc"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 17.5v29a2 2 0 0 0 3 1.7l24-14.5a2 2 0 0 0 0-3.4L27 15.800a2 2 0 0 0-3 1.700z"/></svg></span>
           </a>
         </div>
         <h3 data-past="name">Urgent Warning: Death Is Coming in 2027</h3>
-        <p data-past="when">December 27, 2 hr 8 min</p>
+        <p data-past="when">Dec 27, 2 hr 8 min</p>
       </div>
-      <ol class="past__list" data-past="list" aria-label="Choose a show">
-      <li><a href="https://rumble.com/v7kmvey-urgent-warning-death-is-coming-in-2027-shane-baldwin-live.html" target="_blank" rel="noopener" data-play="v7igihg" aria-current="true">
-        <img src="/images/past/death-is-coming-2027-480.webp" width="480" height="270" loading="lazy" alt="">
-        <span><b>Urgent Warning: Death Is Coming in 2027</b> <span>December 27</span> <span>2 hr 8 min</span></span>
-      </a></li>
-      <li><a href="https://rumble.com/v7kj7fy-a-pastor-warned-at-3-am-the-bride-is-asleep-the-birth-of-christ-within-you.html" target="_blank" rel="noopener" data-play="v7icuig">
-        <img src="/images/past/bride-is-asleep-480.webp" width="480" height="270" loading="lazy" alt="">
-        <span><b>A Pastor Warned at 3 AM the Bride Is Asleep</b> <span>December 22</span> <span>2 hr 11 min</span></span>
-      </a></li>
-      <li><a href="https://rumble.com/v7kj7io-brandon-biggs-tells-pastors-dont-be-so-quick-to-call-it-demonic.html" target="_blank" rel="noopener" data-play="v7icul6">
-        <img src="/images/past/brandon-biggs-tells-pastors-480.webp" width="480" height="270" loading="lazy" alt="">
-        <span><b>Brandon Biggs Tells Pastors: Don’t Be So Quick to Call It Demonic</b> <span>December 20</span> <span>2 hr 30 min</span></span>
-      </a></li>
-      <li><a href="https://rumble.com/v7kj7v6-even-catholics-are-seeing-omens-for-2027-and-enoch-46-warned-us.html" target="_blank" rel="noopener" data-play="v7icuxo">
-        <img src="/images/past/catholics-omens-2027-480.webp" width="480" height="270" loading="lazy" alt="">
-        <span><b>Even Catholics Are Seeing Omens for 2027</b> <span>December 18</span> <span>2 hr 8 min</span></span>
-      </a></li>
-      <li><a href="https://rumble.com/v7kj89a-the-last-christmas-2027-warning-and-a-new-revelation-from-enoch-44-shane-ba.html" target="_blank" rel="noopener" data-play="v7icvbs">
-        <img src="/images/past/the-last-christmas-480.webp" width="480" height="270" loading="lazy" alt="">
-        <span><b>The Last Christmas? 2027 Warning and Enoch 44</b> <span>December 15</span> <span>1 hr 47 min</span></span>
-      </a></li>
-      </ol>
+      <div class="past__side"><div class="past__in">
+        <p class="past__count"><b>Playlist</b> <span>7 shows</span></p>
+        <ol class="past__list" data-past="list" aria-label="Choose a show">
+          <li><a href="https://watch.zionstreaming.com/w/sGXjRpGbq3VnKjhEUYwBvW" target="_blank" rel="noopener" data-play="sGXjRpGbq3VnKjhEUYwBvW" aria-current="true">
+            <img src="/images/past/death-is-coming-2027-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>Urgent Warning: Death Is Coming in 2027</b> <span>Dec 27</span> <span>2 hr 8 min</span></span>
+          </a></li>
+          <li><a href="https://watch.zionstreaming.com/w/aBAaJTbikJYMcnd5z8Kp6z" target="_blank" rel="noopener" data-play="aBAaJTbikJYMcnd5z8Kp6z">
+            <img src="/images/past/chief-wendy-phillips-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>The Pope Apologized: Indigenous Chief Wendy Phillips</b> <span>Dec 26</span> <span>1 hr 29 min</span></span>
+          </a></li>
+          <li><a href="https://watch.zionstreaming.com/w/TODO1" target="_blank" rel="noopener" data-play="TODO1">
+            <img src="/images/past/bride-is-asleep-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>A Pastor Warned at 3 AM the Bride Is Asleep</b> <span>Dec 22</span> <span>2 hr 11 min</span></span>
+          </a></li>
+          <li><a href="https://watch.zionstreaming.com/w/TODO2" target="_blank" rel="noopener" data-play="TODO2">
+            <img src="/images/past/brandon-biggs-tells-pastors-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>Brandon Biggs Tells Pastors: Don’t Be So Quick to Call It Demonic</b> <span>Dec 20</span> <span>2 hr 30 min</span></span>
+          </a></li>
+          <li><a href="https://watch.zionstreaming.com/w/TODO3" target="_blank" rel="noopener" data-play="TODO3">
+            <img src="/images/past/catholics-omens-2027-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>Even Catholics Are Seeing Omens for 2027</b> <span>Dec 18</span> <span>2 hr 8 min</span></span>
+          </a></li>
+          <li><a href="https://watch.zionstreaming.com/w/TODO4" target="_blank" rel="noopener" data-play="TODO4">
+            <img src="/images/past/the-last-christmas-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>The Last Christmas? 2027 Warning and Enoch 44</b> <span>Dec 15</span> <span>1 hr 47 min</span></span>
+          </a></li>
+          <li><a href="https://watch.zionstreaming.com/w/TODO5" target="_blank" rel="noopener" data-play="TODO5">
+            <img src="/images/past/chief-midegah-live-480.webp" width="480" height="270" loading="lazy" alt="">
+            <span><b>Chief Midegah Live: Did Native Tribes Present New Records?</b> <span>Dec 9</span> <span>25 min</span></span>
+          </a></li>
+        </ol>
+        <button class="zh-btn zh-btn--line past__all" type="button" data-past="all" hidden>Show all 7</button></div>
+      </div>
     </div>
+    <!-- /PLAYLIST -->
   </div>
 </section>
 
@@ -378,7 +392,7 @@
 <script src="/offers.js?v=28c7b217" defer></script>
 <script src="/tonight.js?v=b1a0b761" defer></script>
 <script src="/live.js?v=2cacab10" defer></script>
-<script src="/past.js?v=21e71d1f" defer></script>
+<script src="/past.js?v=d2ba0d63" defer></script>
 <script src="/crew.js?v=b494bbce" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->

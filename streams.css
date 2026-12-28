@@ -1,0 +1,77 @@
+/* ============================================================
+   LIVE STREAMS and FOR MEMBERS, on the home, shows and live pages. Loads after home-gather.css.
+   ============================================================ */
+
+/* ---- live streams: a player with its playlist beside it ---- */
+.past__box { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr); gap: clamp(18px, 2vw, 32px); padding: clamp(12px, 1.4vw, 22px); border: 1px solid var(--line); border-radius: var(--round); background: linear-gradient(160deg, var(--card-2), var(--card)); }
+.past__screen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: #0b0811; scroll-margin-top: 90px; box-shadow: 0 24px 50px -34px rgba(0,0,0,.9); }
+.past__screen iframe, .past__play, .past__play img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.past__play img { object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.past__play:hover img { transform: scale(1.02); }
+.past__disc { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: clamp(76px, 8vw, 108px); height: clamp(76px, 8vw, 108px); border-radius: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #f8dfa0, #d3a349); color: #1b1206; box-shadow: 0 0 0 8px rgba(12,8,18,.42), 0 18px 44px rgba(0,0,0,.6); transition: transform .3s; }
+.past__disc svg { width: 58%; height: 58%; }
+.past__play:hover .past__disc, .past__play:focus-visible .past__disc { transform: translate(-50%, -50%) scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .past__play img, .past__disc { transition: none; } }
+.past__main h3 { margin-top: 18px; font-size: clamp(28px, 2.5vw, 38px); line-height: 1.1; text-wrap: balance; }
+.past__main p { margin-top: 6px; font-size: 19px; color: var(--soft); }
+.past__list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.past__list a { display: grid; grid-template-columns: 142px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px; border: 1px solid transparent; border-radius: 16px; color: var(--text); text-decoration: none; transition: background .2s, border-color .2s; }
+.past__list a:hover { background: var(--card-2); border-color: var(--line); }
+.past__list a[aria-current] { background: var(--card-2); border-color: var(--gold); }
+.past__list img { width: 100%; height: auto; border-radius: 10px; }
+.past__list a > span { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 18px; line-height: 1.35; color: var(--soft); }
+.past__list a > span > span { white-space: nowrap; }
+.past__list b { flex: 0 0 100%; font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--text); text-wrap: pretty; }
+@media (max-width: 599px) {
+  .past__box { padding: 10px; }
+  .past__main h3, .past__main p { padding-inline: 6px; }
+  .past__list a { grid-template-columns: 122px minmax(0, 1fr); gap: 12px; padding: 8px 6px; }
+}
+.past__side { min-width: 0; }
+.past__count { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 8px 10px; font-size: 18px; color: var(--soft); }
+.past__count b { font: 600 28px/1.1 var(--serif); color: var(--text); }
+.past__all { width: 100%; margin-top: 10px; }
+/* Wide screens: the list is exactly as tall as the player and scrolls inside, like the playlists people know. */
+@media (min-width: 1100px) {
+  .past__all { display: none; }
+  .past__side { position: relative; }
+  .past__in { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .past__list { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; overscroll-behavior: contain; padding-bottom: 44px; mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+  .past__list li { flex: none; }
+}
+@media (max-width: 1099px) {
+  .past__box { grid-template-columns: minmax(0, 1fr); }
+  .past__box.is-short .past__list li:nth-child(n + 5) { display: none; }
+}
+
+/* ---- for members: one large study, four shows beside it ---- */
+.mem { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 18px; }
+.mem__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.mem .zh-show { height: auto; min-height: clamp(230px, 20vw, 268px); }
+.mem .zh-show::before { display: none; }
+.mem__art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.mem .zh-show:hover .mem__art, .mem .zh-show:focus-visible .mem__art { transform: scale(1.05); }
+.mem .zh-show--lead { padding: clamp(22px, 2.4vw, 34px); }
+.zh-show--lead h3 { margin: 4px 0 8px; font-size: clamp(38px, 3.6vw, 54px); }
+.zh-show--lead::after { background: linear-gradient(180deg, rgba(10,8,16,.12), rgba(10,8,16,.1) 34%, rgba(10,8,16,.72) 68%, rgba(10,8,16,.96)); }
+.mem .zh-show p { max-width: 34em; font-size: 19px; line-height: 1.45; color: #efe8db; text-shadow: 0 1px 8px rgba(0,0,0,.85); }
+.mem__join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-top: 18px; padding: 20px 26px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(160deg, var(--card-2), var(--card)); }
+.mem__join p { flex: 1 1 420px; font-size: 19px; line-height: 1.5; color: var(--soft); }
+.mem__join strong { display: block; font: 600 clamp(28px, 2.3vw, 34px)/1.15 var(--serif); color: var(--text); }
+
+/* The shows page says a line about each show. */
+.mem--full .mem__more .zh-show { min-height: clamp(270px, 25vw, 330px); }
+.mem--full .zh-show { transform: none; }
+.mem--full .zh-show h3 { margin-bottom: 6px; }
+
+@media (max-width: 1099px) { .mem { grid-template-columns: minmax(0, 1fr); gap: 14px; } .mem__more { gap: 14px; } .mem .zh-show.zh-show--lead { min-height: 420px; } }
+@media (max-width: 599px) {
+  .mem .zh-show { min-height: 220px; }
+  .mem .zh-show.zh-show--lead { min-height: 400px; padding: 22px; }
+  .mem--full .mem__more { grid-template-columns: minmax(0, 1fr); }
+  .mem--full .mem__more .zh-show { min-height: 250px; padding: 20px; }
+  .mem__join { padding: 20px; }
+  .mem__join .zh-btn { width: 100%; }
+}
+@media (max-width: 349px) { .mem__more { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .mem .zh-show:hover .mem__art, .mem .zh-show:focus-visible .mem__art { transform: none; } }

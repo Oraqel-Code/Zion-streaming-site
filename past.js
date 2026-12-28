@@ -1,11 +1,11 @@
-/* Past live shows on the live page. A tap plays the show right here, from our own site at watch.zionstreaming.com.
-   Nothing loads from there until someone taps. Without this file each show opens on Rumble instead. */
+/* Live Streams, on the home, shows and live pages. A tap plays the show right here, from our own site at watch.zionstreaming.com.
+   Nothing loads from there until someone taps. Without this file each show opens there instead. */
 (function () {
   'use strict';
-  var box = document.getElementById('past');
+  var box = document.querySelector('[data-past="box"]');
   if (!box) return;
   function q(name) { return box.querySelector('[data-past="' + name + '"]'); }
-  var screen = q('screen'), list = q('list'), play = q('play');
+  var screen = q('screen'), list = q('list'), play = q('play'), all = q('all');
 
   function show(a) {
     var words = a.querySelectorAll('span > *');
@@ -24,12 +24,21 @@
     frame.focus({ preventScroll: true });
   }
   function plain(e) { return !(e.ctrlKey || e.metaKey || e.shiftKey || e.button); }
-  // A Rumble id (v7...) means our own copy is not up yet, so the link opens the show on Rumble.
-  function ours(a) { return !/^v7[a-z0-9]{4,6}$/.test(a.getAttribute('data-play')); }
 
-  play.addEventListener('click', function (e) { var a = list.querySelector('a'); if (plain(e) && ours(a)) { e.preventDefault(); show(a); } });
+  // Phones and tablets start with four shows.
+  if (list.children.length > 5) {
+    box.classList.add('is-short');
+    all.hidden = false;
+    all.addEventListener('click', function () {
+      box.classList.remove('is-short');
+      all.hidden = true;
+      list.children[4].querySelector('a').focus({ preventScroll: true });
+    });
+  }
+
+  play.addEventListener('click', function (e) { if (plain(e)) { e.preventDefault(); show(list.querySelector('a')); } });
   list.addEventListener('click', function (e) {
     var a = e.target.closest('a');
-    if (a && plain(e) && ours(a)) { e.preventDefault(); show(a); }
+    if (a && plain(e)) { e.preventDefault(); show(a); }
   });
 })();

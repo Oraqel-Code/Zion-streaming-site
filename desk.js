@@ -96,8 +96,56 @@
     if (follow) toEnd(); else more.hidden = false;
   }
 
+  // ------------------------------------------------------------- the Super Chat alert: a sound, a flash and a count in the tab
+  var QUIET = 'zs-desk-quiet', TITLE = document.title, quiet = false, audio = null, seen = null, inView = false, flashTimer = 0;
+  try { quiet = localStorage.getItem(QUIET) === '1'; } catch (e) {}
+  function playing() { return !!audio && audio.state === 'running'; }
+  function soundLabel() { q('sound').textContent = quiet ? 'Super Chat sound is off' : playing() ? 'Super Chat sound is on' : 'Turn on Super Chat sound'; q('sound').classList.toggle('is-on', !quiet && playing()); }
+  /* A browser plays no sound on a page until someone presses something on it. Any press will do. */
+  function wake() {
+    var Kind = window.AudioContext || window.webkitAudioContext;
+    if (quiet || !Kind) return Promise.resolve();
+    try { if (!audio) { audio = new Kind(); audio.onstatechange = soundLabel; } } catch (e) { return Promise.resolve(); }
+    return (playing() ? Promise.resolve() : audio.resume()).then(soundLabel, soundLabel);
+  }
+  function ding() {
+    if (quiet || !playing()) return;
+    [[784, 0], [1175, .16]].forEach(function (note) {
+      var at = audio.currentTime + note[1], tone = audio.createOscillator(), level = audio.createGain();
+      tone.type = 'triangle'; tone.frequency.value = note[0];
+      level.gain.setValueAtTime(.0001, at); level.gain.exponentialRampToValueAtTime(.4, at + .02); level.gain.exponentialRampToValueAtTime(.0001, at + .7);
+      tone.connect(level); level.connect(audio.destination); tone.start(at); tone.stop(at + .75);
+    });
+  }
+  document.addEventListener('click', function (e) { if (!q('sound').contains(e.target)) wake(); });
+  document.addEventListener('keydown', wake);
+  q('sound').addEventListener('click', function () {
+    quiet = !quiet && playing();
+    try { localStorage.setItem(QUIET, quiet ? '1' : '0'); } catch (e) {}
+    soundLabel(); wake().then(ding);
+  });
+  soundLabel();
+  function tally() {
+    var n = q('wait').children.length, words = n + (n === 1 ? ' Super Chat' : ' Super Chats') + ' waiting';
+    q('wait-box').hidden = !n;
+    document.title = n ? '(' + n + ') ' + words.replace(/^\d+ /, '') : TITLE;
+    q('paid').textContent = words + '. See ' + (n === 1 ? 'it' : 'them'); q('paid').hidden = !n || inView;
+    if (!n) q('paid-say').textContent = '';
+  }
+  /* One the desk has not seen before. Not called for what was already waiting when the page was opened. */
+  function arrived(m) {
+    ding();
+    q('paid-say').textContent = 'New Super Chat, ' + dollars(m.amount) + ', from ' + m.name + '.';
+    var box = q('wait-box'); box.classList.remove('is-new'); void box.offsetWidth; box.classList.add('is-new');
+    clearTimeout(flashTimer); flashTimer = setTimeout(function () { box.classList.remove('is-new'); }, 8000);
+  }
+  // The floating button is only for when the box itself is out of sight.
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { inView = es[es.length - 1].intersectionRatio >= .3; tally(); }, { threshold: [0, .3] }).observe(q('wait-box'));
+  q('paid').addEventListener('click', function () { q('wait-box').scrollIntoView({ block: 'start' }); });
+
   // ------------------------------------------------------------- Super Chats waiting
   function waiting(m) {
+    if (id('w' + m.id)) return;
     var li = make('li'); li.id = 'w' + m.id;
     li.appendChild(make('strong', '', dollars(m.amount)));
     function field(label, value, max) {
@@ -109,9 +157,11 @@
     var yes = act('Show it', function () { send({ t: 'approve', id: m.id, name: name.value, text: text.value }); }); yes.className = 'zh-btn';
     var no = act('Do not show it', function () { send({ t: 'dismiss', id: m.id }); }); no.className = 'zh-btn zh-btn--line';
     acts.appendChild(yes); acts.appendChild(no); li.appendChild(acts);
-    q('wait').appendChild(li); q('wait-box').hidden = false;
+    q('wait').appendChild(li); tally();
+    if (seen && !seen[m.id]) arrived(m);
+    if (seen) seen[m.id] = 1;
   }
-  function settled(mid) { var el = id('w' + mid); if (el) el.parentNode.removeChild(el); q('wait-box').hidden = !q('wait').children.length; }
+  function settled(mid) { var el = id('w' + mid); if (el) el.parentNode.removeChild(el); tally(); }
 
   // ------------------------------------------------------------- settings
   function paint(next) {
@@ -205,7 +255,8 @@
         q('me').textContent = 'Signed in as ' + d.me.name + '.';
         moderators(d.mods || []);
         list.textContent = ''; d.list.forEach(function (m) { add(m, true); });
-        q('wait').textContent = ''; q('wait-box').hidden = true; d.wait.forEach(waiting);
+        q('wait').textContent = ''; d.wait.forEach(waiting); tally();
+        if (!seen) { seen = {}; d.wait.forEach(function (m) { seen[m.id] = 1; }); }
         blocked(d.blocked); q('helpers-box').hidden = !owner; helpers(d.helpers);
         paint(d.set); count(d.n);
       } else if (d.t === 'msg') { add(d.m); settled(d.m.id); }

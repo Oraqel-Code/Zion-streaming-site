@@ -77,9 +77,8 @@
 .opening__line { margin-top: clamp(4px, 1.4cqh, 10px); font: italic 500 clamp(23px, 1.8vw, 29px)/1.25 var(--serif); transition: opacity .45s; }
 .opening__line.is-turning { opacity: 0; }
 .opening__go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: clamp(10px, 3cqh, 22px); }
-.opening__go .zh-btn { gap: 10px; }
-.opening__skip { min-height: 48px; font-size: 18px; font-weight: 600; text-decoration: underline; text-decoration-color: #e6c67f; text-underline-offset: 6px; }
-.opening__skip:hover { color: #ecd6a3; }
+.opening__plain { display: inline-flex; align-items: center; min-height: 48px; color: inherit; font-size: 18px; font-weight: 600; text-decoration: underline; text-decoration-color: #e6c67f; text-underline-offset: 6px; }
+.opening__plain:hover { color: #ecd6a3; }
 .lv[data-stage="near"] .opening__line { animation: lamp 2.6s ease-in-out infinite; }
 
 /* ---- reactions rising over the video ---- */

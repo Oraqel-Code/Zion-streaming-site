@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=8ba56470">
 <link rel="stylesheet" href="/foot.css?v=fe8931b2">
-<link rel="stylesheet" href="/live.css?v=71e1fac3">
+<link rel="stylesheet" href="/live.css?v=4cb47586">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <!-- Google Analytics 4: Zion Media property, stream "All Zion Media sites" -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJF44BQBQJ"></script>
@@ -64,7 +64,6 @@
   <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.600 1.800c.6 3.200-.6 4.900-2.300 6.800C8.500 10.600 6 12.600 6 16c0 3.600 2.700 6.200 6 6.200s6-2.500 6-6.100c0-2.600-1.200-4.400-2.300-5.700-.2 1.500-.8 2.400-1.900 2.900.7-3.900.1-8.500-1.200-11.500zM12.200 20.300c-1.400 0-2.400-1-2.400-2.400 0-1.500 1.200-2.300 2.200-3.800 1.200 1.300 2.500 2.300 2.500 3.900 0 1.300-1 2.300-2.300 2.300z"/></symbol>
   <symbol id="i-wide" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" d="M3 5.500h18v13H3zM8.500 9.500 6 12l2.500 2.500M15.500 9.500 18 12l-2.500 2.500"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="m3.400 20.400 18-8.400-18-8.400-.1 6.600L15.500 12 3.300 13.800z"/></symbol>
-  <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
 </svg>
 
 <!-- THE LIVE ROOM. /live.js runs it; the chat itself is the Cloudflare Worker "zion-live-room".
@@ -110,8 +109,8 @@
                 <p class="opening__local" data-live="local"></p>
                 <p class="opening__line" data-live="line">Be still. Move with purpose.</p>
                 <div class="opening__go">
-                  <a class="zh-btn" data-live="main" data-zm="ics" href="/updates/sunday-broadcast.ics"><svg width="24" height="24" aria-hidden="true"><use href="#i-cal"/></svg><span>Add to calendar</span></a>
-                  <button type="button" class="opening__skip" data-live="skip">Open the player now</button>
+                  <button type="button" class="zh-btn" data-live="skip">Open the player now</button>
+                  <a class="opening__plain" data-live="main" data-zm="ics" href="/updates/sunday-broadcast.ics"><span>Add to calendar</span></a>
                 </div>
               </div>
             </div>
@@ -286,7 +285,7 @@
 
 <script src="/home-gather.js?v=70fcf514" defer></script>
 <script src="/updates.js?v=48231188" defer></script>
-<script src="/live.js?v=5ba32465" defer></script>
+<script src="/live.js?v=efa1c20e" defer></script>
 <script src="/channel-notice.js?v=f31785d9" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e25a62685a2d41d59a6eaa9bd5d3b709"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -96,16 +96,19 @@
     stage = next;
     room.setAttribute('data-stage', next);
     document.documentElement.classList.toggle('is-live', next === 'live');
-    var cover = q('opening'), main = q('main');
+    var cover = q('opening'), main = q('main'), skip = q('skip');
     var hide = next === 'live' || (opened && next !== 'ended');
     if (next !== 'live') put('badge', next === 'ended' ? 'The show has ended' : next === 'near' ? 'Starting any moment' : 'Next broadcast');
     q('clock').hidden = next !== 'soon'; q('local').hidden = next !== 'soon';
     put('skip', next === 'ended' ? 'Back to the player' : 'Open the player now');
+    // The player is the gold button and comes first. After the show, the replay is.
+    var first = next === 'ended' ? main : skip, second = first === main ? skip : main;
+    first.className = 'zh-btn'; second.className = 'opening__plain'; first.parentNode.insertBefore(first, second);
     if (next === 'ended') {
       put('title', 'Thank you for watching.');
       put('line', 'The replay goes up on Rumble.');
       main.href = 'https://rumble.com/user/zionmedia'; main.target = '_blank'; main.rel = 'noopener'; main.hidden = false;
-      main.querySelector('span').textContent = 'Watch on Rumble'; main.querySelector('svg').style.display = 'none';
+      main.querySelector('span').textContent = 'Watch on Rumble';
       main.removeAttribute('data-zm');
     } else {
       title();

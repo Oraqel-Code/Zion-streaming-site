@@ -204,11 +204,11 @@
   function dollars(cents) { return '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100); }
   /* One round letter for each person, as on YouTube. The same name always gets the same color, here and on the team page. */
   function face(m) {
-    var h = 0, el = make('span', 'face');
+    var h = 0, name = String(m.name || ''), el = make('span', 'face');
     el.setAttribute('aria-hidden', 'true');
     if (m.kind === 'team') { el.className = 'face face--team'; var i = make('img'); i.src = '/images/favicon.svg'; i.alt = ''; el.appendChild(i); return el; }
-    for (var n = 0; n < m.name.length; n++) h = (h * 31 + m.name.charCodeAt(n)) % 12;
-    el.className = 'face face--' + h; el.textContent = (Array.from(m.name.replace(/[^\p{L}\p{N}]/gu, ''))[0] || '?').toUpperCase();
+    for (var n = 0; n < name.length; n++) h = (h * 31 + name.charCodeAt(n)) % 12;
+    el.className = 'face face--' + h; el.textContent = (Array.from(name.replace(/[^\p{L}\p{N}]/gu, ''))[0] || '?').toUpperCase();
     return el;
   }
 
@@ -326,7 +326,7 @@
     open.textContent = !online ? 'Connecting to the chat' : !set.open ? 'The chat is closed right now' : 'Join the chat';
     me.hidden = !named;
     room.classList.toggle('is-mod', named && isMod);
-    if (named && myFace.getAttribute('data-name') !== who.name) { myFace.textContent = ''; myFace.appendChild(face({ name: who.name })); myFace.setAttribute('data-name', who.name); }
+    if (named && myFace && myFace.getAttribute('data-name') !== who.name) { myFace.textContent = ''; myFace.appendChild(face({ name: who.name })); myFace.setAttribute('data-name', who.name); }
     if (named) me.querySelector('span').textContent = 'You are ' + who.name + (isMod ? ', a moderator.' : '.');
   }
   open.addEventListener('click', function () {

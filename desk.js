@@ -66,11 +66,11 @@
   }
   /* One round letter for each person, as on YouTube. The same name always gets the same color, here and on the live page. */
   function face(m) {
-    var h = 0, el = make('span', 'face');
+    var h = 0, name = String(m.name || ''), el = make('span', 'face');
     el.setAttribute('aria-hidden', 'true');
     if (m.kind === 'team') { el.className = 'face face--team'; var i = make('img'); i.src = '/images/favicon.svg'; i.alt = ''; el.appendChild(i); return el; }
-    for (var n = 0; n < m.name.length; n++) h = (h * 31 + m.name.charCodeAt(n)) % 12;
-    el.className = 'face face--' + h; el.textContent = (Array.from(m.name.replace(/[^\p{L}\p{N}]/gu, ''))[0] || '?').toUpperCase();
+    for (var n = 0; n < name.length; n++) h = (h * 31 + name.charCodeAt(n)) % 12;
+    el.className = 'face face--' + h; el.textContent = (Array.from(name.replace(/[^\p{L}\p{N}]/gu, ''))[0] || '?').toUpperCase();
     return el;
   }
   function icon(name) {
@@ -87,7 +87,7 @@
     if (m.kind === 'team') p.appendChild(make('span', 'dk-hide', ' (team) '));
     if (m.pid && mods[m.pid]) p.appendChild(make('i', 'is-mod', 'Moderator'));
     if (m.kind === 'super') p.appendChild(make('i', '', dollars(m.amount)));
-    p.appendChild(document.createTextNode(m.text));
+    p.appendChild(document.createTextNode(' ' + m.text));
     li.appendChild(p);
     var acts = make('div', 'say__acts');
     li.appendChild(acts);

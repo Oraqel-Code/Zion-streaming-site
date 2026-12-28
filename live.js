@@ -232,6 +232,7 @@
     var p = make('p', 'msg__text');
     li.appendChild(face(m));
     p.appendChild(make('b', 'msg__name', m.name));
+    if (m.q) p.appendChild(make('span', 'msg__q', 'Question'));
     if (m.kind === 'super') p.appendChild(make('span', 'msg__sum', dollars(m.amount || 0)));
     if (m.kind === 'team') p.appendChild(make('span', 'lv-hide', ' (team)'));
     p.appendChild(document.createTextNode(' '));
@@ -328,7 +329,10 @@
     open.textContent = !online ? 'Connecting to the chat' : !set.open ? 'The chat is closed right now' : 'Join the chat';
     me.hidden = !named && !team; q('leave').hidden = team; q('desk').hidden = !crew;
     room.classList.toggle('is-mod', named && isMod); room.classList.toggle('is-crew', !!crew);
-    text.placeholder = team ? 'Write as the team' : 'Say something';
+    q('asking').hidden = team || !can.ask;
+    if (q('asking').hidden) asking = false;
+    askLook();
+    text.placeholder = team ? 'Write as the team' : asking ? 'Ask your question' : 'Say something';
     var shown = team ? crew.name : named ? who.name : '', faceKey = (team ? 'team ' : '') + shown;
     if (shown && myFace && myFace.getAttribute('data-name') !== faceKey) { myFace.textContent = ''; myFace.appendChild(face({ name: shown, kind: team ? 'team' : 'chat' })); myFace.setAttribute('data-name', faceKey); }
     if (shown) me.querySelector('span').textContent = team ? 'You write as ' + shown + '.' : 'You are ' + shown + (crew ? ', an admin.' : isMod ? ', a moderator.' : '.');
@@ -358,10 +362,14 @@
     var value = text.value.trim();
     if (!value) return;
     if (crew && !named) { if (crew.say(value)) { text.value = ''; grow(); tell(''); toEnd(); } return; }
-    if (!send({ t: 'say', text: value })) tell('The chat is reconnecting. Your message is still here.');
+    if (!send(asking ? { t: 'say', text: value, q: true } : { t: 'say', text: value })) tell('The chat is reconnecting. Your message is still here.');
   }
+  // "Ask the hosts": the next message goes to them as a question, and the switch turns itself off once it is sent.
+  var asking = false;
+  function askLook() { q('ask').setAttribute('aria-pressed', String(asking)); say.classList.toggle('is-asking', asking); }
+  q('ask').addEventListener('click', function () { asking = !asking; forms(); });
   q('leave').addEventListener('click', function () {
-    named = isMod = false; did({ do: 'undo' }); who = null; write(SAVED, null); send({ t: 'leave' }); join.reset(); forms();
+    named = isMod = asking = false; did({ do: 'undo' }); who = null; write(SAVED, null); send({ t: 'leave' }); join.reset(); forms();
   });
 
   // ------------------------------------------------------------- reactions
@@ -393,6 +401,184 @@
       });
     }, 800);
   });
+
+  // ------------------------------------------------------------- likes and polls
+  /* The chat service names what it offers when a page connects. An older one names nothing, and these stay hidden. */
+  var can = {};
+  /* A random name for this browser, so that it likes once and votes once. It says nothing about the person. */
+  var device = read('zs-device');
+  if (typeof device !== 'string' || device.length < 16) {
+    device = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (n) { return (n < 16 ? '0' : '') + n.toString(16); }).join('');
+    write('zs-device', device);
+  }
+
+  var likeButton = q('like'), liked = false, likeCount = 0, likeWas = null;
+  function paintLike() {
+    likeButton.hidden = !can.like;
+    likeButton.disabled = !online;
+    likeButton.setAttribute('aria-pressed', String(liked));
+    q('likes').hidden = !likeCount;
+    put('likes', likeCount.toLocaleString('en-US'));
+  }
+  likeButton.addEventListener('click', function () {
+    var was = { liked: liked, n: likeCount };
+    if (!send({ t: 'like', on: !liked })) return;
+    likeWas = was; liked = !liked; likeCount = Math.max(0, likeCount + (liked ? 1 : -1));
+    likeButton.classList.remove('is-hit'); void likeButton.offsetWidth; if (liked) likeButton.classList.add('is-hit');
+    paintLike();
+  });
+
+  var pollBox = q('poll'), poll = null, choice = null, folded = false;
+  function setPoll(next) {
+    if (!next || !poll || next.id !== poll.id) { choice = null; folded = false; pollBox.textContent = ''; }
+    poll = next;
+    drawPoll();
+  }
+  function buildPoll() {
+    var head = make('div', 'poll__head'), fold = make('button', 'poll__fold'), ask = make('p', 'poll__q', poll.q), answers = make('div', 'poll__list');
+    head.appendChild(make('p', 'poll__tag'));
+    head.appendChild(make('p', 'poll__info'));
+    fold.type = 'button'; fold.addEventListener('click', function () { folded = !folded; drawPoll(); });
+    head.appendChild(fold);
+    ask.id = 'lv-poll-q';
+    answers.setAttribute('role', 'group'); answers.setAttribute('aria-labelledby', ask.id);
+    poll.a.forEach(function (label, i) {
+      var b = make('button', 'poll__a'), mark = icon('check', 20);
+      b.type = 'button'; mark.setAttribute('class', 'poll__mark');
+      b.appendChild(make('span', 'poll__fill'));
+      b.appendChild(mark);
+      b.appendChild(make('span', 'poll__label', label));
+      b.appendChild(make('span', 'poll__pct'));
+      b.addEventListener('click', function () {
+        if (!poll || poll.ended || choice === i) return;
+        if (!send({ t: 'vote', id: poll.id, choice: i })) tell('The chat is reconnecting. Please try again in a moment.');
+      });
+      answers.appendChild(b);
+    });
+    // Short answers sit two to a row, which leaves more room for the messages.
+    pollBox.classList.toggle('is-short', poll.a.every(function (label) { return label.length <= 11; }));
+    pollBox.appendChild(head); pollBox.appendChild(ask); pollBox.appendChild(answers);
+  }
+  /* Whole numbers that add up to 100. */
+  function shares(counts, total) {
+    var exact = counts.map(function (n) { return total ? n * 100 / total : 0; }), out = exact.map(Math.floor);
+    var left = total ? 100 - out.reduce(function (a, b) { return a + b; }, 0) : 0;
+    exact.map(function (x, i) { return [x - out[i], i]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; })
+      .slice(0, left).forEach(function (x) { out[x[1]]++; });
+    return out;
+  }
+  function drawPoll() {
+    pollBox.hidden = !poll;
+    if (!poll) return;
+    if (!pollBox.firstChild) buildPoll();
+    var results = poll.ended || choice !== null, total = poll.n.reduce(function (a, b) { return a + b; }, 0), pct = shares(poll.n, total);
+    pollBox.classList.toggle('is-results', results);
+    pollBox.classList.toggle('is-ended', !!poll.ended);
+    pollBox.classList.toggle('is-folded', folded);
+    pollBox.querySelector('.poll__tag').textContent = poll.ended ? 'Final result' : 'Poll';
+    pollBox.querySelector('.poll__info').textContent = results ? total.toLocaleString('en-US') + (total === 1 ? ' vote' : ' votes') : 'Tap to vote';
+    var fold = pollBox.querySelector('.poll__fold');
+    fold.textContent = folded ? 'Show' : 'Hide';
+    fold.setAttribute('aria-expanded', String(!folded));
+    [].forEach.call(pollBox.querySelectorAll('.poll__a'), function (b, i) {
+      b.setAttribute('aria-pressed', String(choice === i));
+      b.setAttribute('aria-disabled', String(!!poll.ended));
+      b.querySelector('.poll__fill').style.width = results ? pct[i] + '%' : '0';
+      b.querySelector('.poll__pct').textContent = results ? pct[i] + '%' : '';
+    });
+  }
+
+  // ------------------------------------------------------------- live captions
+  /* The team's computer sends the show's sound and the chat service writes it down. The words come here only when
+     this browser has captions on. */
+  var ccButton = q('cc'), caps = q('caps'), screen = room.querySelector('.screen');
+  var ccOn = read('zs-cc') === true, running = false;
+  var said = '', now = '', segment = '', quietTimer = 0, late = [];
+  var QUIET_MS = 6000;
+
+  function clearCaps() {
+    late.forEach(clearTimeout); late = [];
+    clearTimeout(quietTimer);
+    said = now = segment = '';
+    put('caps-text', '');
+    caps.classList.add('is-quiet');
+  }
+  function paintCaps() {
+    var offered = !!can.cc && running && online;
+    var shown = offered && ccOn;
+    ccButton.hidden = !offered;
+    ccButton.setAttribute('aria-pressed', String(ccOn));
+    if (caps.hidden === !shown) return;
+    caps.hidden = !shown;
+    screen.classList.toggle('has-caps', shown);
+    if (!shown) clearCaps();
+  }
+  /* A line still being heard is replaced as it grows. A finished one stays, and the next follows it. */
+  function hear(d) {
+    if (!ccOn) return;
+    clearTimeout(quietTimer);
+    if (d.id !== segment && now) { said = (said + ' ' + now).slice(-240); }
+    segment = d.id; now = d.text;
+    if (d.final) { said = (said + ' ' + now).slice(-240); now = ''; }
+    put('caps-text', (said + ' ' + now).trim());
+    caps.classList.remove('is-quiet');
+    quietTimer = setTimeout(function () { caps.classList.add('is-quiet'); said = now = ''; }, QUIET_MS);
+  }
+  function caption(d) {
+    var wait = (Number(set.ccDelay) || 0) * 1000;
+    if (!wait) { hear(d); return; }
+    var timer = setTimeout(function () { late.splice(late.indexOf(timer), 1); hear(d); }, wait);
+    late.push(timer);
+  }
+  ccButton.addEventListener('click', function () {
+    ccOn = !ccOn; write('zs-cc', ccOn ? true : null);
+    send({ t: 'cc', on: ccOn });
+    paintCaps();
+  });
+
+  // ------------------------------------------------------------- share
+  var SHARE = { title: 'Zion Media live', url: 'https://www.zionstreaming.com/live/' };
+  var sharing = q('sharing'), shareButton = q('share'), menu = q('share-menu'), wordTimer = 0;
+  function shareOpen() {
+    menu.hidden = false; menu.classList.remove('is-up');
+    shareButton.setAttribute('aria-expanded', 'true');
+    var at = shareButton.getBoundingClientRect();
+    if (window.innerHeight - at.bottom < menu.offsetHeight + 16 && at.top > menu.offsetHeight + 16) menu.classList.add('is-up');
+    menu.querySelector('[data-share]').focus({ preventScroll: true });
+  }
+  function shareShut(back) {
+    if (menu.hidden) return;
+    menu.hidden = true; shareButton.setAttribute('aria-expanded', 'false');
+    if (back) shareButton.focus({ preventScroll: true });
+  }
+  shareButton.addEventListener('click', function () {
+    if (!menu.hidden) { shareShut(); return; }
+    if (!navigator.share) { shareOpen(); return; }
+    navigator.share(SHARE).catch(function (e) { if (!e || e.name !== 'AbortError') shareOpen(); });
+  });
+  menu.addEventListener('click', function (e) {
+    var item = e.target.closest('[data-share]');
+    if (!item) return;
+    shareShut(true);
+    if (item.getAttribute('data-share') !== 'copy') return;
+    (navigator.clipboard ? navigator.clipboard.writeText(SHARE.url) : Promise.reject()).then(function () {
+      put('share-word', 'Link copied');
+      clearTimeout(wordTimer); wordTimer = setTimeout(function () { put('share-word', 'Share'); }, 2500);
+    }).catch(function () { window.prompt('Copy this link:', SHARE.url); });
+  });
+  sharing.addEventListener('keydown', function (e) {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); shareShut(true); return; }
+    var step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    var items = [].slice.call(menu.querySelectorAll('[data-share]'));
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+  });
+  sharing.addEventListener('focusout', function (e) { if (e.relatedTarget && !sharing.contains(e.relatedTarget)) shareShut(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shareShut(true); });
+  document.addEventListener('pointerdown', function (e) { if (!sharing.contains(e.target)) shareShut(); });
+  window.addEventListener('blur', function () { shareShut(); }); // a tap on the video: it is another site's frame
 
   // ------------------------------------------------------------- the connection
   var ws = null, online = false, everOnline = false, fails = 0, beat = 0, heard = 0;
@@ -433,7 +619,13 @@
         // Start from what the room has now, so a message removed while we were away is gone here too.
         list.textContent = ''; list.classList.toggle('is-empty', !d.list.length);
         d.list.forEach(function (m) { add(m, true); });
+        can = {}; (d.can || []).forEach(function (k) { can[k] = 1; });
+        likeCount = d.likes || 0; paintLike();
+        running = !!d.captions; clearCaps(); paintCaps();
+        if (can.cc && ccOn) send({ t: 'cc', on: true });
+        setPoll(d.poll || null);
         apply(d.set);
+        if (d.can) send({ t: 'hi', device: device });
         if (who && who.token) send({ t: 'back', token: who.token });
         ask();
       } else if (d.t === 'set') apply(d.set);
@@ -444,21 +636,33 @@
       else if (d.t === 'mods') d.ids.forEach(function (id) { var el = document.getElementById('m' + id); if (el) badge(el, d.on); });
       else if (d.t === 'taps') {
         Object.keys(own).forEach(function (k) { var n = d[k] - Math.min(d[k], own[k]); own[k] = Math.max(0, own[k] - d[k]); flood(k, n); });
-      } else if (d.t === 'sent') { mine[d.id] = 1; text.value = ''; grow(); tell(''); toEnd(); }
+      } else if (d.t === 'sent') { mine[d.id] = 1; text.value = ''; asking = false; forms(); grow(); tell(''); toEnd(); }
+      else if (d.t === 'mine') {
+        liked = d.liked; paintLike();
+        if (poll && d.poll === poll.id) { choice = d.choice; drawPoll(); }
+      } else if (d.t === 'liked') { liked = d.on; likeCount = d.n; likeWas = null; paintLike(); }
+      else if (d.t === 'likes') { likeCount = d.n; if (d.fresh) liked = false; paintLike(); }
+      else if (d.t === 'poll') setPoll(d.poll);
+      else if (d.t === 'captions') { running = d.on; paintCaps(); }
+      else if (d.t === 'cc') caption(d);
+      else if (d.t === 'voted') { setPoll(d.poll); if (poll && poll.id === d.id) { choice = d.choice; drawPoll(); } }
       else if (d.t === 'me') {
         var picked = 'mod' in d && !d.token && named && !!d.mod !== isMod; // changed while they were here, not on arrival
         joining = false; named = true; isMod = !!d.mod; who = { name: d.name, token: d.token || (who && who.token) }; write(SAVED, who);
         forms(); tell(''); if (d.token) text.focus();
         if (picked) { tell(isMod ? 'You are now a moderator. Press the three dots beside a message to remove it or block the person.' : 'You are no longer a moderator.', isMod, true); if (!isMod) did({ do: 'undo' }); }
       } else if (d.t === 'gone') { named = isMod = false; who = null; write(SAVED, null); forms(); }
-      else if (d.t === 'no') { joining = false; tell(d.why, d.to === 'join'); }
+      else if (d.t === 'no') {
+        joining = false; tell(d.why, d.to === 'join');
+        if (d.to === 'like' && likeWas) { liked = likeWas.liked; likeCount = likeWas.n; likeWas = null; paintLike(); }
+      }
       else if (d.t === 'air') { air = d.on; offFor = air === false ? offFor || Date.now() : 0; draw(); }
     };
   }
   function lost() {
     ws = null; online = false; fails++;
     put('state', everOnline ? 'Reconnecting' : '');
-    crowd(); forms();
+    crowd(); forms(); paintLike(); paintCaps();
     if (fails >= 3) useChat('theirs'); // our chat is down: OneStream's takes over until ours is back
     setTimeout(connect, Math.min(30000, 1000 * Math.pow(2, Math.min(fails, 5))) * (0.6 + Math.random() * 0.8));
   }

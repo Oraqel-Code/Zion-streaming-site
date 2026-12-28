@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=1ff4b74b">
-<link rel="stylesheet" href="/desk.css?v=db8526a1">
+<link rel="stylesheet" href="/desk.css?v=fe51224b">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 </head>
 <body class="desk-page">
@@ -78,13 +78,6 @@
             <label for="dk-topic">Title of the show</label>
             <div><input id="dk-topic" type="text" maxlength="90" autocomplete="off"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
           </form>
-          <div class="rule rule--count"><span>Show the number watching<small>Viewers see it at the top of the chat.</small></span><button type="button" class="flip" role="switch" aria-checked="false" aria-label="Show the number watching" data-desk="counter"></button></div>
-          <form class="line" data-desk="person-form">
-            <label for="dk-person">Watching together in person</label>
-            <div><input id="dk-person" type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="0"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
-          </form>
-          <p class="count-note">Count only the people really in the room. It goes back to 0 when you press Ended or save the next show.</p>
-          <p class="count-sum" data-desk="sum">0 on the page + 0 in person = 0 watching. Viewers do not see this number.</p>
         </section>
 
         <section class="zh-panel paid-box" data-desk="wait-box" hidden>
@@ -109,6 +102,18 @@
             <div class="acts"><button type="submit" class="zh-btn" data-desk="next-save">Save the next show</button><button type="button" class="zh-btn zh-btn--line" data-desk="next-wait" hidden>Not yet</button></div>
           </form>
         </section>
+        <details class="zh-panel" data-desk="count-box">
+          <summary class="fold"><h2>People watching</h2><b class="fold__now" data-desk="sum-now"></b><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
+          <div class="fold__in">
+          <div class="rule rule--count"><span>Show the number watching<small>Viewers see it at the top of the chat.</small></span><button type="button" class="flip" role="switch" aria-checked="false" aria-label="Show the number watching" data-desk="counter"></button></div>
+          <form class="line" data-desk="person-form">
+            <label for="dk-person">Watching together in person</label>
+            <div><input id="dk-person" type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="0"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
+          </form>
+          <p class="count-note">Count only the people really in the room. It goes back to 0 when you press Ended or save the next show.</p>
+          <p class="count-sum" data-desk="sum">0 on the page + 0 in person = 0 watching. Viewers do not see this number.</p>
+          </div>
+        </details>
 
         <details class="zh-panel">
           <summary class="fold"><h2>Team card</h2><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
@@ -194,6 +199,6 @@
   <p class="toast" data-desk="toast" role="alert" hidden></p>
 </main>
 
-<script src="/desk.js?v=673c5c9c" defer></script>
+<script src="/desk.js?v=855b7dcf" defer></script>
 </body>
 </html>

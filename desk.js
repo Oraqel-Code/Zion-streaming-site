@@ -235,6 +235,7 @@
   function turnout() {
     var here = set.inPerson || 0;
     function n(x) { return x.toLocaleString('en-US'); }
+    q('sum-now').textContent = n(onPage + here); // so the folded box still tells
     q('sum').textContent = n(onPage) + ' on the page + ' + n(here) + ' in person = ' + n(onPage + here) + ' watching. ' + (set.counter ? 'Viewers can see this number.' : 'Viewers do not see this number.');
   }
 

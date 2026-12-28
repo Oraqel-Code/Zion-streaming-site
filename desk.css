@@ -113,6 +113,12 @@
 details[open] > .fold svg { transform: rotate(180deg); }
 .fold__in { padding: 0 22px 22px; }
 
+/* ---- how many are watching ---- */
+.rule--count { margin-top: 14px; }
+.rule--count small { font-size: 18px; line-height: 1.4; }
+.desk-page .zh-panel .count-note { margin: 8px 0 0; font-size: 18px; line-height: 1.45; color: var(--soft); }
+.desk-page .zh-panel .count-sum { margin: 10px 0 0; padding: 10px 16px; border-radius: 16px; background: var(--well); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
 .rule { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 62px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
 .rule label { margin: 0; }
 .rule small { display: block; font-size: 17px; font-weight: 400; color: var(--soft); }

@@ -391,6 +391,13 @@
 
   // ------------------------------------------------------------- the connection
   var ws = null, online = false, everOnline = false, fails = 0, beat = 0, heard = 0;
+  var watching = null; // a number, or null while the team has the counter off
+
+  function crowd() {
+    var shown = online && typeof watching === 'number';
+    q('watching').hidden = !shown;
+    if (shown) put('watching', watching.toLocaleString('en-US') + ' watching together');
+  }
 
   function send(body) {
     if (!ws || ws.readyState !== 1) return false;
@@ -416,6 +423,7 @@
       if (d.t === 'hello') {
         online = everOnline = true; fails = 0;
         put('state', '');
+        watching = d.watching; crowd();
         // Start from what the room has now, so a message removed while we were away is gone here too.
         list.textContent = ''; list.classList.toggle('is-empty', !d.list.length);
         d.list.forEach(function (m) { add(m, true); });
@@ -423,6 +431,7 @@
         if (who && who.token) send({ t: 'back', token: who.token });
         ask();
       } else if (d.t === 'set') apply(d.set);
+      else if (d.t === 'watching') { watching = d.n; crowd(); }
       else if (d.t === 'msg') add(d.m);
       else if (d.t === 'gone-msg') drop(d.ids);
       else if (d.t === 'did') did(d);
@@ -443,7 +452,7 @@
   function lost() {
     ws = null; online = false; fails++;
     put('state', everOnline ? 'Reconnecting' : '');
-    forms();
+    crowd(); forms();
     if (fails >= 3) useChat('theirs'); // our chat is down: OneStream's takes over until ours is back
     setTimeout(connect, Math.min(30000, 1000 * Math.pow(2, Math.min(fails, 5))) * (0.6 + Math.random() * 0.8));
   }

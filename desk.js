@@ -199,11 +199,20 @@
     q('backup').setAttribute('aria-checked', String(set.backup));
     id('dk-slow').value = String([0, 3, 10, 30].filter(function (n) { return n >= set.slow; }).concat(60)[0]);
     q('card-off').hidden = !set.card;
+    q('counter').setAttribute('aria-checked', String(!!set.counter));
+    fill('dk-person', String(set.inPerson || 0)); // as text, so that 0 shows as 0
+    turnout();
     // A box someone is typing in is left alone.
     fill('dk-topic', set.topic); fill('dk-words', set.words.join(', '));
     if (set.card) { fill('dk-card', set.card.text); fill('dk-url', set.card.url); fill('dk-label', set.card.url ? set.card.label : ''); }
   }
   function fill(name, value) { var el = id(name); if (document.activeElement !== el) el.value = value || ''; }
+  var onPage = 0;
+  function turnout() {
+    var here = set.inPerson || 0;
+    function n(x) { return x.toLocaleString('en-US'); }
+    q('sum').textContent = n(onPage) + ' on the page + ' + n(here) + ' in person = ' + n(onPage + here) + ' watching';
+  }
 
   q('show').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) send({ t: 'set', show: b.getAttribute('data-value') }); });
   q('open').addEventListener('click', function () { send({ t: 'set', open: !set.open }); });
@@ -212,6 +221,12 @@
 
   function form(name, fn) { q(name).addEventListener('submit', function (e) { e.preventDefault(); fn(); }); }
   form('topic-form', function () { if (send({ t: 'set', topic: id('dk-topic').value })) toast('Saved.'); });
+  q('counter').addEventListener('click', function () { send({ t: 'set', counter: !set.counter }); });
+  form('person-form', function () {
+    var typed = id('dk-person').value.trim();
+    if (!/^\d+$/.test(typed) || Number(typed) > 500) { toast('Type a whole number from 0 to 500.'); return; }
+    if (send({ t: 'set', inPerson: Number(typed) })) toast('Saved.');
+  });
   form('words-form', function () { if (send({ t: 'set', words: id('dk-words').value })) toast('Saved.'); });
   form('card-form', function () {
     if (!id('dk-card').value.trim()) { toast('Write what the card should say.'); return; }
@@ -307,7 +322,7 @@
       }
     };
   }
-  function count(n) { q('count').textContent = n; q('count-word').textContent = n === 1 ? 'person on the page' : 'people on the page'; }
+  function count(n) { q('count').textContent = n; q('count-word').textContent = n === 1 ? 'person on the page' : 'people on the page'; onPage = n; turnout(); }
   setInterval(function () {
     if (!ws || ws.readyState !== 1) return;
     if (heard && Date.now() - heard > 70000) { ws.close(); return; }

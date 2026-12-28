@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=1ff4b74b">
-<link rel="stylesheet" href="/desk.css?v=fe51224b">
+<link rel="stylesheet" href="/desk.css?v=7c69bc78">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 </head>
 <body class="desk-page">
@@ -85,6 +85,41 @@
           <p>Each one shows in the chat by itself after 30 seconds. To keep one back, press Stop the countdown. Changing the name or message stops it too.</p>
           <ul class="wait" data-desk="wait"></ul>
         </section>
+
+        <details class="zh-panel" data-desk="ask-box" hidden>
+          <summary class="fold"><h2>Questions</h2><b class="fold__now" data-desk="ask-n"></b><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
+          <div class="fold__in">
+          <p>Sent with "Ask the hosts", oldest first.</p>
+          <p data-desk="ask-none"><strong>No open questions.</strong></p>
+          <ul class="asks" data-desk="asks"></ul>
+          </div>
+        </details>
+
+        <details class="zh-panel" data-desk="poll-box" hidden>
+          <summary class="fold"><h2>Poll</h2><b class="fold__now" data-desk="poll-n"></b><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
+          <div class="fold__in">
+          <form data-desk="poll-form" novalidate>
+            <label for="dk-poll-q">Question</label>
+            <input id="dk-poll-q" type="text" maxlength="140" autocomplete="off">
+            <label for="dk-poll-1">Answer 1</label>
+            <input id="dk-poll-1" type="text" maxlength="60" autocomplete="off">
+            <label for="dk-poll-2">Answer 2</label>
+            <input id="dk-poll-2" type="text" maxlength="60" autocomplete="off">
+            <label for="dk-poll-3">Answer 3, if you want</label>
+            <input id="dk-poll-3" type="text" maxlength="60" autocomplete="off">
+            <label for="dk-poll-4">Answer 4, if you want</label>
+            <input id="dk-poll-4" type="text" maxlength="60" autocomplete="off">
+            <div class="acts"><button type="submit" class="zh-btn">Start poll</button></div>
+          </form>
+          <div data-desk="poll-up" hidden>
+            <p data-desk="poll-state"></p>
+            <p class="tally__q" data-desk="poll-q"></p>
+            <ul class="tally" data-desk="poll-rows"></ul>
+            <p data-desk="poll-total"></p>
+            <div class="acts"><button type="button" class="zh-btn" data-desk="poll-end">End poll</button><button type="button" class="zh-btn zh-btn--line" data-desk="poll-down">Take it down</button></div>
+          </div>
+          </div>
+        </details>
 
         <section class="zh-panel" data-desk="next-box">
           <h2>Next show</h2>
@@ -199,6 +234,6 @@
   <p class="toast" data-desk="toast" role="alert" hidden></p>
 </main>
 
-<script src="/desk.js?v=5f03b8bc" defer></script>
+<script src="/desk.js?v=0fdf87bb" defer></script>
 </body>
 </html>

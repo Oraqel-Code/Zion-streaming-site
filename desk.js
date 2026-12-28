@@ -87,6 +87,7 @@
     if (m.kind === 'team') p.appendChild(make('span', 'dk-hide', ' (team) '));
     if (m.pid && mods[m.pid]) p.appendChild(make('i', 'is-mod', 'Moderator'));
     if (m.kind === 'super') p.appendChild(make('i', '', dollars(m.amount)));
+    if (m.ask) p.appendChild(make('i', '', 'Question'));
     p.appendChild(document.createTextNode(' ' + m.text));
     li.appendChild(p);
     var acts = make('div', 'say__acts');
@@ -346,6 +347,95 @@
       .catch(function () { window.prompt('Copy this link:', freshLink); });
   });
 
+  // ------------------------------------------------------------- folding boxes that stay as they were left
+  ['ask', 'poll'].forEach(function (name) {
+    var box = q(name + '-box'), saved = 'zs-desk-open-' + name;
+    try { box.open = localStorage.getItem(saved) === '1'; } catch (e) {}
+    box.addEventListener('toggle', function () { try { localStorage.setItem(saved, box.open ? '1' : '0'); } catch (e) {} });
+  });
+
+  // ------------------------------------------------------------- questions for the hosts
+  /* The open ones come from the chat service. One just marked answered stays for 20 seconds with an Undo. */
+  var asked = [], done = {}, askRows = {};
+  function questions(items) { asked = items; drawAsks(); }
+  function drawAsks() {
+    var box = q('asks'), rows = {};
+    asked.forEach(function (m) { rows[m.id] = m; });
+    q('ask-n').textContent = asked.filter(function (m) { return !done[m.id]; }).length || '';
+    Object.keys(done).forEach(function (n) { rows[n] = done[n].m; });
+    var ids = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
+    Object.keys(askRows).forEach(function (n) { if (!rows[n]) { box.removeChild(askRows[n]); delete askRows[n]; } });
+    ids.forEach(function (n, at) {
+      var m = rows[n], li = askRows[n] || (askRows[n] = make('li')), state = done[n] ? 'done' : 'open';
+      if (li.getAttribute('data-state') !== state) {
+        li.setAttribute('data-state', state);
+        li.textContent = '';
+        var p = make('p', 'asks__text');
+        if (state === 'done') {
+          p.textContent = 'Answered: ' + m.name;
+          li.appendChild(p);
+          li.appendChild(act('Undo', function () { if (send({ t: 'answered', id: m.id, on: false })) { forgetDone(m.id); drawAsks(); } }));
+        } else {
+          p.appendChild(make('b', '', m.name));
+          p.appendChild(document.createTextNode(m.text));
+          li.appendChild(face(m)); li.appendChild(p);
+          li.appendChild(act('Answered', function () {
+            if (!send({ t: 'answered', id: m.id })) return;
+            done[m.id] = { m: m, timer: setTimeout(function () { delete done[m.id]; drawAsks(); }, 20000) };
+            asked = asked.filter(function (x) { return x.id !== m.id; });
+            drawAsks();
+          }));
+        }
+      }
+      if (box.children[at] !== li) box.insertBefore(li, box.children[at] || null);
+    });
+    q('ask-none').hidden = !!ids.length;
+  }
+  function forgetDone(n) { if (done[n]) { clearTimeout(done[n].timer); delete done[n]; } }
+
+  // ------------------------------------------------------------- the poll
+  var poll = null, downTimer = 0;
+  function drawPoll(next) {
+    var was = poll; poll = next;
+    var total = poll ? poll.n.reduce(function (a, b) { return a + b; }, 0) : 0;
+    var votes = total.toLocaleString('en-US') + (total === 1 ? ' vote' : ' votes');
+    q('poll-form').hidden = !!poll;
+    q('poll-up').hidden = !poll;
+    q('poll-n').textContent = poll ? votes : '';
+    if (!poll || !was || was.id !== poll.id) downLabel();
+    if (!poll) return;
+    if (!was) q('poll-form').reset();
+    q('poll-state').textContent = poll.ended ? 'Ended. Everyone sees the final result until you take it down.' : 'Running now.';
+    q('poll-q').textContent = poll.q;
+    q('poll-rows').textContent = '';
+    poll.a.forEach(function (label, i) {
+      var li = make('li'), fill = make('span', 'tally__fill'), share = total ? Math.round(poll.n[i] * 100 / total) : 0;
+      fill.style.width = share + '%';
+      li.appendChild(fill);
+      li.appendChild(make('span', 'tally__label', label));
+      li.appendChild(make('b', '', poll.n[i].toLocaleString('en-US') + ' (' + share + '%)'));
+      q('poll-rows').appendChild(li);
+    });
+    q('poll-total').textContent = votes + ' in all.';
+    q('poll-end').hidden = !!poll.ended;
+  }
+  form('poll-form', function () {
+    var question = id('dk-poll-q').value.trim(), answers = [1, 2, 3, 4].map(function (n) { return id('dk-poll-' + n).value.trim(); });
+    if (!question) { toast('Write the question first.'); return; }
+    if (answers.filter(Boolean).length < 2) { toast('Write at least two answers.'); return; }
+    send({ t: 'poll-start', q: question, a: answers });
+  });
+  q('poll-end').addEventListener('click', function () { if (poll) send({ t: 'poll-end', id: poll.id }); });
+  /* Taking down a poll that is still running asks for a second press. */
+  function downLabel() { clearTimeout(downTimer); q('poll-down').classList.remove('is-sure'); q('poll-down').textContent = 'Take it down'; }
+  q('poll-down').addEventListener('click', function () {
+    var b = q('poll-down');
+    if (!poll) return;
+    if (poll.ended || b.classList.contains('is-sure')) { downLabel(); send({ t: 'poll-down', id: poll.id }); return; }
+    b.classList.add('is-sure'); b.textContent = 'Yes, take it down';
+    downTimer = setTimeout(downLabel, 4000);
+  });
+
   // ------------------------------------------------------------- the connection
   function connect() {
     if (!key) { locked('Open this page with the private link you were given, or paste it here.'); return; }
@@ -373,9 +463,14 @@
         q('wait').textContent = ''; d.wait.forEach(waiting); tally();
         if (!seen) { seen = {}; d.wait.forEach(function (m) { seen[m.id] = 1; }); }
         blocked(d.blocked); q('helpers-box').hidden = !owner; helpers(d.helpers);
+        // An older chat service sends neither of these, and then their boxes stay away.
+        q('ask-box').hidden = !d.questions; q('poll-box').hidden = d.poll === undefined;
+        Object.keys(done).forEach(forgetDone); questions(d.questions || []); drawPoll(d.poll || null);
         paint(d.set); count(d.n);
       } else if (d.t === 'msg') { add(d.m); settled(d.m.id); }
-      else if (d.t === 'gone-msg') d.ids.forEach(function (n) { settled(n); if (all[n] && id('m' + n)) { all[n].state = 'gone'; add(all[n]); } });
+      else if (d.t === 'gone-msg') d.ids.forEach(function (n) { settled(n); if (done[n]) { forgetDone(n); drawAsks(); } if (all[n] && id('m' + n)) { all[n].state = 'gone'; add(all[n]); } });
+      else if (d.t === 'questions') questions(d.list);
+      else if (d.t === 'poll') drawPoll(d.poll);
       else if (d.t === 'wait') waiting(d.m);
       else if (d.t === 'set') paint(d.set);
       else if (d.t === 'next') savedShow(d.at);

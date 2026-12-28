@@ -211,7 +211,7 @@
   function turnout() {
     var here = set.inPerson || 0;
     function n(x) { return x.toLocaleString('en-US'); }
-    q('sum').textContent = n(onPage) + ' on the page + ' + n(here) + ' in person = ' + n(onPage + here) + ' watching';
+    q('sum').textContent = n(onPage) + ' on the page + ' + n(here) + ' in person = ' + n(onPage + here) + ' watching. ' + (set.counter ? 'Viewers can see this number.' : 'Viewers do not see this number.');
   }
 
   q('show').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) send({ t: 'set', show: b.getAttribute('data-value') }); });

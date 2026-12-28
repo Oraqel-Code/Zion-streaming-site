@@ -396,7 +396,7 @@
   function crowd() {
     var shown = online && typeof watching === 'number';
     q('watching').hidden = !shown;
-    if (shown) put('watching', watching.toLocaleString('en-US') + ' watching together');
+    if (shown) put('watching', watching.toLocaleString('en-US') + ' watching now');
   }
 
   function send(body) {

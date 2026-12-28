@@ -39,14 +39,14 @@
 @keyframes lamp { 50% { opacity: .35; } }
 
 /* ---- the room: video and chat ---- */
-/* The title runs across the top. The chat shares a row with the video alone, so the two are always the same height. */
-.lv__grid { display: grid; grid-template: 'head head' auto 'screen chat' auto 'bar bar' auto / minmax(0, 1fr) clamp(350px, 26vw, 430px); column-gap: 18px; align-items: stretch; }
+/* The title runs across the top. The chat starts level with the video and runs down past the row of buttons under it. */
+.lv__grid { display: grid; grid-template: 'head head' auto 'screen chat' auto 'bar chat' auto / minmax(0, 1fr) clamp(370px, 28vw, 490px); column-gap: 18px; align-items: stretch; }
 @media (min-width: 900px) {
   .lv:not([data-chat="theirs"], [data-view="big"]) .lv__show { display: contents; }
   .lv:not([data-chat="theirs"], [data-view="big"]) :is(.screen, .bar) { min-width: 0; }
   .screen { grid-area: screen; align-self: start; }
   .bar { grid-area: bar; }
-  .lv .chat { margin-top: 0; }
+  .lv .chat { margin-top: 0; min-height: 640px; }
 }
 .lv__show { grid-area: show; min-width: 0; }
 
@@ -119,7 +119,8 @@
 .chat__card .zh-link:hover { color: #4a3208; }
 .chat__scroll { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .chat__list { height: 100%; padding: 14px 18px; overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
-.chat__list:not(.is-empty) { -webkit-mask-image: linear-gradient(transparent, #000 20px); mask-image: linear-gradient(transparent, #000 20px); }
+/* A plain shade over the top edge. A mask on a scrolling box can flicker. */
+.chat__scroll::before { content: ''; position: absolute; inset: 0 14px auto 0; z-index: 1; height: 16px; background: linear-gradient(var(--card-2), transparent); pointer-events: none; }
 .chat__list:focus-visible { outline-offset: -3px; }
 .chat__list.is-empty::before { content: 'Be the first to say hello.'; display: block; padding: 26px 8px; text-align: center; font: italic 500 27px/1.25 var(--serif); color: var(--gold-text); }
 .lv[data-stage="soon"] .chat__list.is-empty::before { content: 'You are early. Say hello and tell us where you are watching from.'; }
@@ -183,9 +184,26 @@
 
 /* Beside a small video the form needs the whole box, so the messages step aside until it is sent. */
 .is-joining .chat__foot { overflow-y: auto; }
-@container chat (max-height: 600px) {
-  .is-joining :is(.chat__scroll, .chat__card, .chat__under) { display: none; }
+.is-joining .chat__under { display: none; }
+/* Name and email sit side by side where they fit, so the messages stay in view above them. */
+@container chat (min-width: 400px) {
+  .chat__join { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 12px; }
+  .chat__join > * { grid-column: 1 / -1; }
+  .chat__join > label { grid-row: 2; }
+  .chat__join > input { grid-row: 3; }
+  .chat__join > :is(label[for="lv-name"], #lv-name) { grid-column: 1; }
+  .chat__join > :is(label[for="lv-email"], #lv-email) { grid-column: 2; }
+}
+/* Too short for both: the messages step aside until the form is sent. They are never squeezed to a strip. */
+@container chat (max-height: 599px) {
+  .is-joining :is(.chat__scroll, .chat__card) { display: none; }
   .is-joining .chat__foot { flex: 1; border-top: 0; }
+}
+@container chat (max-width: 399px) and (max-height: 719px) {
+  .is-joining :is(.chat__scroll, .chat__card) { display: none; }
+  .is-joining .chat__foot { flex: 1; border-top: 0; }
+}
+@container chat (max-height: 600px) {
   .chat__head { padding: 10px 18px 8px; }
   .chat__head h2 { font-size: 29px; }
 }
@@ -193,7 +211,7 @@
 /* ---- bigger video: the chat moves below ---- */
 .lv[data-view="big"] .lv__grid { grid-template: 'head' auto 'show' auto 'chat' auto / minmax(0, 1fr); }
 .lv[data-view="big"] .lv__show { width: 100%; max-width: calc((100vh - 130px) * 16 / 9); min-width: min(100%, 900px); margin: 0 auto; }
-.lv[data-view="big"] .chat { height: 560px; width: 100%; max-width: 980px; margin: 0 auto; }
+.lv[data-view="big"] .chat { height: 660px; width: 100%; max-width: 1100px; margin: 0 auto; }
 
 /* ---- the backup: OneStream's own player and chat, as they come ---- */
 .lv[data-chat="theirs"] .lv__grid { grid-template: 'head' auto 'show' auto / minmax(0, 1fr); }
@@ -210,14 +228,14 @@
 /* Where the video is small, the opening screen stands taller than 16:9 until the show starts. */
 @media (min-width: 700px) and (max-width: 1239px) { .is-covered .screen__crop { aspect-ratio: auto; height: 470px; } }
 @media (max-width: 1099px) {
-  .lv__grid { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 14px; }
+  .lv__grid { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 14px; }
   .bar__end { margin-left: 0; }
 }
 @media (max-width: 899px) {
   .lv__grid { grid-template: 'head' auto 'show' auto 'chat' auto / minmax(0, 1fr); }
   .lv__head { flex-direction: column; align-items: flex-start; }
   .lv__next { text-align: left; }
-  .chat { height: min(640px, 78vh); min-height: 460px; margin-top: 14px; }
+  .chat { height: min(740px, 84vh); min-height: 530px; margin-top: 14px; }
   /* The form needs the whole box here, so the messages step aside until it is sent. */
   .is-joining .chat { height: auto; min-height: 0; container-type: normal; }
   .is-joining :is(.chat__scroll, .chat__card) { display: none; }

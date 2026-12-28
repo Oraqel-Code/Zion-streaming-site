@@ -273,6 +273,8 @@
     var follow = quiet || stick || mine[m.id];
     var li = row(m);
     if (quiet) li.classList.add('is-old');
+    // It slides in once. Without this, hiding and showing the list would play it again for every message.
+    li.addEventListener('animationend', function () { li.classList.add('is-old'); });
     place(li, m.id);
     while (list.children.length > KEEP) list.removeChild(list.firstChild);
     list.classList.remove('is-empty');

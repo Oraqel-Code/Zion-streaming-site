@@ -88,6 +88,8 @@
     if (m.pid && mods[m.pid]) p.appendChild(make('i', 'is-mod', 'Moderator'));
     if (m.kind === 'super') p.appendChild(make('i', '', dollars(m.amount)));
     if (m.ask) p.appendChild(make('i', '', 'Question'));
+    // Super Chats and questions always go to him, so only the picked ones say so.
+    if (m.host === 2 || (m.host === 1 && !m.ask && m.kind === 'chat')) p.appendChild(make('i', 'is-host', m.host === 2 ? 'Shane is done' : 'Sent to Shane'));
     p.appendChild(document.createTextNode(' ' + m.text));
     li.appendChild(p);
     var acts = make('div', 'say__acts');
@@ -101,6 +103,8 @@
       dots.className = 'say__dots'; dots.appendChild(icon('dots'));
       dots.setAttribute('aria-label', 'Choices for this message from ' + m.name); dots.setAttribute('aria-expanded', 'false');
       acts.appendChild(quick); acts.appendChild(dots); li.appendChild(menu);
+      // An older chat service does not know about Shane's page.
+      if (m.host !== undefined && m.kind !== 'team') menu.appendChild(act(m.host === 1 ? 'Take off Shane\'s page' : 'Send to Shane', function () { send({ t: 'to-host', id: m.id, on: m.host !== 1 }); }));
       menu.appendChild(act('Remove', remove));
       if (m.pid) menu.appendChild(sure('Block', 'Block ' + m.name + '?', function () { send({ t: 'block', pid: m.pid }); }));
       if (m.pid && !mods[m.pid]) menu.appendChild(sure('Make moderator', 'Yes, make moderator', function () { send({ t: 'mod-add', pid: m.pid }); }, 'is-yes'));
@@ -339,9 +343,10 @@
     Object.keys(all).forEach(function (n) { var m = all[n]; if (m.pid && !was[m.pid] !== !mods[m.pid] && id('m' + n)) add(m); });
   }
   function helpers(items) {
-    people('helpers', items, function () { return ''; }, 'Switch off', 'Switch off this link?', function (p) { send({ t: 'helper-drop', pid: p.id }); });
+    people('helpers', items, function (p) { return p.host ? 'Shane\'s page only' : ''; }, 'Switch off', 'Switch off this link?', function (p) { send({ t: 'helper-drop', pid: p.id }); });
   }
   form('helper-form', function () { var i = id('dk-helper'); if (i.value.trim() && send({ t: 'helper-add', name: i.value })) i.value = ''; });
+  q('host-link').addEventListener('click', function () { send({ t: 'helper-add', name: 'Shane Baldwin', host: true }); });
   var freshLink = '';
   q('copy').addEventListener('click', function () {
     (navigator.clipboard ? navigator.clipboard.writeText(freshLink) : Promise.reject()).then(function () { toast('Copied. Send it only to that person.'); })
@@ -393,6 +398,65 @@
     q('ask-none').hidden = !!ids.length;
   }
   function forgetDone(n) { if (done[n]) { clearTimeout(done[n].timer); delete done[n]; } }
+
+  // ------------------------------------------------------------- the watcher, its alerts, and past shows
+  var PLACES = [['youtube', 'YouTube'], ['rumble', 'Rumble'], ['kick', 'Kick'], ['twitch', 'Twitch'], ['site', 'Our live page']];
+  function when(at, day) { return new Date(at).toLocaleString('en-US', day ? { timeZone: 'America/Denver', weekday: 'short', month: 'short', day: 'numeric' } : { timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit' }).replace(/\s(?=[AP]M)/, '\u00a0'); }
+  function drawWatch(w) {
+    q('watch').hidden = !w;
+    if (!w) return;
+    q('eyes').textContent = '';
+    PLACES.slice(0, 4).forEach(function (p) {
+      var it = p[0] === 'rumble' ? { on: w.rumble.n === null ? null : true, n: w.rumble.n } : w.places[p[0]];
+      var li = make('li', it.on ? 'is-on' : it.on === false ? 'is-off' : '');
+      li.appendChild(make('span', '', p[1]));
+      li.appendChild(make('b', '', it.on ? (it.n === null ? 'Live' : it.n.toLocaleString('en-US') + ' watching') : it.on === false ? 'Off' : p[0] === 'rumble' ? 'Not counted' : 'Cannot tell'));
+      q('eyes').appendChild(li);
+    });
+    q('watch-note').textContent = w.closedAt ? 'The show ended at ' + when(w.closedAt) + '.' : w.at ? 'Checked at ' + when(w.at) + ', Mountain Time.' : '';
+  }
+  var alerts = [];
+  function drawAlerts() {
+    var today = alerts.filter(function (a) { return Date.now() - a.at < 12 * 3600000; }).length;
+    q('alert-n').textContent = today || '';
+    q('alert-none').hidden = !!alerts.length;
+    q('alerts').textContent = '';
+    alerts.forEach(function (a) {
+      var li = make('li');
+      li.appendChild(make('b', '', a.subject));
+      a.lines.forEach(function (line) {
+        var p = make('p');
+        if (/^https:\/\/\S+$/.test(line)) { var link = make('a', 'zh-link', 'Open ' + line.split('/')[2].replace(/^www\./, '')); link.href = line; link.target = '_blank'; link.rel = 'noopener'; p.appendChild(link); } else p.textContent = line;
+        li.appendChild(p);
+      });
+      li.appendChild(make('small', '', when(a.at, true) + ', ' + when(a.at) + '. ' + (a.of && a.sent === a.of ? 'Emailed.' : a.sent ? 'Emailed to ' + a.sent + ' of ' + a.of + ' people.' : 'The email did not go out.')));
+      q('alerts').appendChild(li);
+    });
+  }
+  function newAlert(a) {
+    alerts = [a].concat(alerts).slice(0, 20); drawAlerts();
+    q('alert-box').open = true; ding(); toast(a.subject + '. See Show alerts.');
+  }
+  function drawPast(items) {
+    q('past-box').hidden = !items.length;
+    q('past').textContent = '';
+    items.forEach(function (s) {
+      var li = make('li'), minutes = Math.max(1, Math.round((s.to - s.from) / 60000)), counts = make('dl');
+      li.appendChild(make('b', '', s.title || 'A live show'));
+      li.appendChild(make('small', '', when(s.from, true) + ', ' + when(s.from) + '. ' + (minutes >= 60 ? Math.floor(minutes / 60) + ' h ' : '') + minutes % 60 + ' min.'));
+      PLACES.forEach(function (p) {
+        var box = make('div'), n = s.peaks[p[0]];
+        box.appendChild(make('dt', '', p[1])); box.appendChild(make('dd', '', n === undefined ? '\u2013' : n.toLocaleString('en-US')));
+        counts.appendChild(box);
+      });
+      li.appendChild(counts);
+      [['youtube', 'YouTube replay'], ['rumble', 'Rumble replay']].forEach(function (r) {
+        if (!/^https:\/\//.test(s.replays[r[0]] || '')) return;
+        var a = make('a', 'zh-link', r[1]); a.href = s.replays[r[0]]; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a);
+      });
+      q('past').appendChild(li);
+    });
+  }
 
   // ------------------------------------------------------------- the poll
   var poll = null, downTimer = 0;
@@ -572,12 +636,18 @@
         // An older chat service sends neither of these, and then their boxes stay away.
         q('ask-box').hidden = !d.questions; q('poll-box').hidden = d.poll === undefined;
         Object.keys(done).forEach(forgetDone); questions(d.questions || []); drawPoll(d.poll || null);
+        q('alert-box').hidden = !d.alerts; q('host-box').hidden = !d.alerts;
+        alerts = d.alerts || []; drawAlerts(); drawWatch(d.watch); drawPast(d.past || []);
         q('cc-box').hidden = !d.captions; others = d.captions || { on: false }; drawCaps();
         paint(d.set); count(d.n);
       } else if (d.t === 'msg') { add(d.m); settled(d.m.id); }
       else if (d.t === 'gone-msg') d.ids.forEach(function (n) { settled(n); if (done[n]) { forgetDone(n); drawAsks(); } if (all[n] && id('m' + n)) { all[n].state = 'gone'; add(all[n]); } });
       else if (d.t === 'questions') questions(d.list);
       else if (d.t === 'poll') drawPoll(d.poll);
+      else if (d.t === 'watch') drawWatch(d.watch);
+      else if (d.t === 'alert') newAlert(d.alert);
+      else if (d.t === 'past') drawPast(d.list);
+      else if (d.t === 'host-only') { stop = true; ws.close(); location.replace('/live/host/'); }
       else if (d.t === 'captions') { others = d; drawCaps(); }
       else if (d.t === 'wait') waiting(d.m);
       else if (d.t === 'set') paint(d.set);
@@ -589,7 +659,7 @@
         helpers(d.list);
         q('fresh').hidden = !d.fresh;
         if (d.fresh) {
-          freshLink = location.origin + '/live/desk/#k=' + d.fresh.key;
+          freshLink = location.origin + (d.fresh.host ? '/live/host/#k=' : '/live/desk/#k=') + d.fresh.key;
           q('fresh-note').textContent = 'The private link for ' + d.fresh.name + ' is ready. It is shown only now, so copy it before you leave this page.';
         }
       } else if (d.t === 'no') {

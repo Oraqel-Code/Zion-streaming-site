@@ -597,7 +597,7 @@
   function apply(next) {
     var closed = set.open;
     set = next;
-    if (window.zmUseShow) window.zmUseShow(set.startAt, set.topic);
+    if (window.zmUseShow) window.zmUseShow(set.startAt, set.topic, set.show === 'ended' && set.startAt <= Date.now() ? true : set.show === 'live' ? false : undefined);
     useChat(set.backup ? 'theirs' : 'own');
     card(); title(); forms(); draw();
     if (closed && !set.open) tell('');

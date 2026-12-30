@@ -108,6 +108,8 @@
   } catch (e) {}
   window.ZM_START = START; // the live page's opening screen counts down to it
   var LIVE_MS = 2 * 60 * 60 * 1000;
+  var over = null; // the service's word on whether the show has ended; without it, two hours after the start
+  function running(left) { return over === null ? left > -LIVE_MS : !over; }
   var customNext = '';
   var ON_LIVE = location.pathname.indexOf('/live') === 0;
   var rumbleUrl = RUMBLE;
@@ -119,11 +121,13 @@
   function mountain(parts) { parts.timeZone = 'America/Denver'; return new Date(START).toLocaleString('en-US', parts).replace(/\u202f/g, ' '); }
 
   /** Takes a show from the service. The live page also calls this, because it hears about a change first. */
-  function useShow(at, title) {
+  function useShow(at, title, ended) {
     at = Number(at) || 0; title = String(title || '');
     if (!at) return;
     var same = fromTeam && at === START && title === TITLE;
-    if (same && answered) return;
+    var was = over;
+    if (typeof ended === 'boolean') over = ended; else if (at !== START) over = null;
+    if (same && answered && over === was) return;
     START = at; TITLE = title; fromTeam = answered = true;
     try { localStorage.setItem(REMEMBER, JSON.stringify({ at: at, title: title })); } catch (e) {}
     window.ZM_START = START;
@@ -134,7 +138,7 @@
 
   function askShow() {
     return fetch(SERVICE + '/next').then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) useShow(d.at, d.title); }).catch(function () { /* the date we have stays */ });
+      .then(function (d) { if (d) useShow(d.at, d.title, d.over); }).catch(function () { /* the date we have stays */ });
   }
 
   /** Do the words the team posted name the same day and hour as the show we already count down to? */
@@ -166,7 +170,7 @@
   function aimState() {
     var el = q('state');
     if (!el) return;
-    var here = !ON_LIVE && START - Date.now() > -LIVE_MS;
+    var here = !ON_LIVE && running(START - Date.now());
     var url = here ? '/live/' : rumbleUrl;
     if (el.getAttribute('href') === url) return;
     el.setAttribute('href', url);
@@ -183,11 +187,11 @@
     var custom = !!customNext && !(fromTeam && !started) && !sameTime(customNext);
     var cal = q('ics');
     if (cal && answered) cal.setAttribute('href', SERVICE + '/next.ics');
-    sayWhen(!custom && left > -LIVE_MS);
+    sayWhen(!custom && running(left));
     set('next-title', TITLE);
     show('next-title', !custom && !!TITLE);
     // The live page reads this to light its "On air" sign.
-    document.documentElement.setAttribute('data-broadcast', custom ? 'custom' : !started ? 'soon' : left > -LIVE_MS ? 'live' : 'over');
+    document.documentElement.setAttribute('data-broadcast', custom ? 'custom' : !started ? 'soon' : running(left) ? 'live' : 'over');
     set('next', customNext);
     show('next', custom);
     show('next-default', !custom);
@@ -196,7 +200,7 @@
     show('ics', !custom && !started && (answered || !fromTeam)); // never a calendar file for another date
     show('state', !custom && started);
     set('next-label', !custom && started ? 'Broadcast' : 'Next broadcast');
-    set('state', left > -LIVE_MS ? (ON_LIVE ? 'Live now on Rumble' : 'Watch live now') : 'Watch the replay on Rumble');
+    set('state', running(left) ? (ON_LIVE ? 'Live now on Rumble' : 'Watch live now') : 'Watch the replay on Rumble');
     aimState();
     if (started) return;
     var mins = Math.ceil(left / 60000);

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="/home-gather.css?v=56758bdf">
-<link rel="stylesheet" href="/desk.css?v=533f7abf">
+<link rel="stylesheet" href="/desk.css?v=9e153f90">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 </head>
 <body class="desk-page">
@@ -78,7 +78,21 @@
             <label for="dk-topic">Title of the show</label>
             <div><input id="dk-topic" type="text" maxlength="90" autocomplete="off"><button type="submit" class="zh-btn zh-btn--line">Save</button></div>
           </form>
+          <div data-desk="watch" hidden>
+            <h3 class="eyes__title">Where it is going out</h3>
+            <ul class="eyes" data-desk="eyes"></ul>
+            <p data-desk="watch-note"></p>
+          </div>
         </section>
+
+        <details class="zh-panel" data-desk="alert-box" hidden>
+          <summary class="fold"><h2>Show alerts</h2><b class="fold__now" data-desk="alert-n"></b><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
+          <div class="fold__in">
+          <p>From 10 minutes before a show, YouTube, Kick and Twitch are checked twice a minute. Anything wrong is emailed and listed here. When all three have been off for 5 minutes, the live page ends the show by itself.</p>
+          <p data-desk="alert-none"><strong>No alerts yet.</strong></p>
+          <ul class="alerts" data-desk="alerts"></ul>
+          </div>
+        </details>
 
         <section class="zh-panel paid-box" data-desk="wait-box" hidden>
           <h2>Super Chats on their way</h2>
@@ -160,6 +174,14 @@
             <div class="acts"><button type="submit" class="zh-btn" data-desk="next-save">Save the next show</button><button type="button" class="zh-btn zh-btn--line" data-desk="next-wait" hidden>Not yet</button></div>
           </form>
         </section>
+        <details class="zh-panel" data-desk="past-box" hidden>
+          <summary class="fold"><h2>Past shows</h2><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
+          <div class="fold__in">
+          <p>The most people watching at once in each place. A dash means it was not counted.</p>
+          <ul class="past" data-desk="past"></ul>
+          </div>
+        </details>
+
         <details class="zh-panel" data-desk="count-box">
           <summary class="fold"><h2>People watching</h2><b class="fold__now" data-desk="sum-now"></b><svg width="26" height="26" aria-hidden="true"><use href="#i-fold"/></svg></summary>
           <div class="fold__in">
@@ -248,6 +270,11 @@
             <label for="dk-helper">Add an admin</label>
             <div><input id="dk-helper" type="text" maxlength="30" autocomplete="off" placeholder="Their name"><button type="submit" class="zh-btn zh-btn--line">Make a link</button></div>
           </form>
+          <div data-desk="host-box" hidden>
+            <h3 class="eyes__title">Shane's page</h3>
+            <p>It shows him the Super Chats, the questions, and any message you send him from the chat. It can do nothing else.</p>
+            <div class="acts"><button type="button" class="zh-btn" data-desk="host-link">Make Shane's link</button><a class="zh-btn zh-btn--line" href="/live/host/" target="_blank" rel="noopener">See his page</a></div>
+          </div>
           </div>
         </details>
       </div>
@@ -257,6 +284,6 @@
   <p class="toast" data-desk="toast" role="alert" hidden></p>
 </main>
 
-<script src="/desk.js?v=72e08819" defer></script>
+<script src="/desk.js?v=be3aa30c" defer></script>
 </body>
 </html>

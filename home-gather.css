@@ -291,6 +291,7 @@ h2 { font-size: clamp(38px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.
   .zh-duo .zh-wrap { grid-template-columns: minmax(0, 1fr); }
   .zh-people { display: grid; grid-template-columns: auto auto; justify-content: center; text-align: center; }
   .zh-people li + li { border: 0; }
+  .zh-people li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 699px) {
   :root { --round: 22px; }
